@@ -1,0 +1,39 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · calendar.css
+   Calendario stile Apple e prime parti dei controlli
+   Nota: i file CSS vanno caricati nell'ordine di index.html (l'ordine conta).
+   ========================================================================== */
+
+/* calendar */
+.cal-top{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 2px 0}
+.cal-year{font-size:17px;color:var(--red);font-weight:500}
+.cal-month{font-size:34px;font-weight:700;letter-spacing:-.025em;text-transform:capitalize;line-height:1.1}
+.cal-nav{display:flex;gap:4px;align-items:center}
+.cal-today{border:0;background:none;color:var(--red);font:400 17px var(--f);padding:8px;cursor:pointer}
+.cal-arrow{border:0;background:none;color:var(--red);width:36px;height:40px;display:grid;place-items:center;cursor:pointer;padding:0}
+.cal-arrow .ms{font-size:28px}
+.wdrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));font-size:12px;font-weight:600;color:var(--muted);text-align:center;padding:6px 0;border-bottom:.5px solid var(--line);margin-bottom:-18px;}
+.wdrow .we{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.day{height:58px;border:0;border-top:.5px solid var(--line);background:none;color:var(--ink);font:400 19px var(--f);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:5px 0 0;cursor:pointer;border-radius:0}
+.day.out{visibility:hidden}
+.day.we{color:var(--muted)}
+.dn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;transition:background .2s,color .2s}
+.day.sel .dn{background:var(--ink);color:var(--bg);font-weight:600}
+.day.today .dn{color:var(--red);font-weight:600}
+.day.today.sel .dn{background:var(--red);color:#fff}
+.dots{display:flex;gap:3px;justify-content:center;height:6px}
+.dot{width:6px;height:6px;border-radius:50%}
+.cal-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile .v{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.tile .l{font-size:13px;color:var(--muted)}
+.cal-dayhead{font-size:20px;font-weight:700;letter-spacing:-.01em;padding:4px 2px 0}
+.evlist{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--glass-line);box-shadow:var(--glass-hi);border-radius:18px;overflow:hidden}
+.evlist:empty{display:none}
+.ev{display:grid;grid-template-columns:4px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 14px;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+.ev+.ev::before{content:"";position:absolute;left:30px;right:0;top:0;height:.5px;background:var(--line)}
+.ev-bar{width:4px;align-self:stretch;border-radius:2px;min-height:36px}
+.ev-name{font-size:16px;font-weight:600}
+.ev-sub{font-size:13px;color:var(--muted)}
+.ev-price{font-size:16px;font-weight:500}
+.sec-title{font-size:16px;color:var(--muted);padding:2px 6px}

@@ -1,0 +1,19 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · tabbar.css
+   Barra in basso stile Revolut con pillola scorrevole
+   Nota: i file CSS vanno caricati nell'ordine di index.html (l'ordine conta).
+   ========================================================================== */
+
+/* tab bar */
+.tabbar{position:fixed;z-index:5;left:50%;bottom:max(20px,calc(env(safe-area-inset-bottom) + 8px));width:calc(100% - 32px);max-width:500px;display:flex;padding:5px;border-radius:999px;touch-action:none;user-select:none;-webkit-user-select:none;
+  transform:translateX(-50%);transform-origin:50% 100%;
+  background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035)),rgba(10,14,26,.72);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.5)}
+.tabbar.mini{transform:translateX(-50%)}
+.tab-ind{position:absolute;top:8px;left:0;width:80px;height:46px;border-radius:999px;background:rgba(10,132,255,.16);box-shadow:inset 0 0 0 1px rgba(10,132,255,.25);pointer-events:none;transition:transform .3s cubic-bezier(.25,.8,.25,1),width .3s cubic-bezier(.25,.8,.25,1)}
+.tab{position:relative;z-index:1;flex:1;min-width:0;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;border-radius:999px;cursor:pointer;transition:color .25s;font:600 11.5px var(--f);letter-spacing:-.01em}
+.tab svg{width:24px;height:24px}
+.tab span{white-space:nowrap}
+.tab[aria-selected="true"],.tab.hover{color:var(--accent)}
+.tabbar:has(.tab.hover) .tab[aria-selected="true"]:not(.hover){color:var(--muted)}
+.seg button.hover{color:var(--ink)}

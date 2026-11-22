@@ -1,0 +1,12 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · js/state.js
+   Stato dell'app: abbonamenti, modalità di salvataggio, impostazioni dell'utente
+   I file JS condividono le stesse variabili globali: vanno caricati
+   nell'ordine indicato in index.html.
+   ========================================================================== */
+"use strict";
+
+/* ================= stato ================= */
+let subs=[], mode="local", col=null, editingId=null, totalMode="y", sortMode="next";
+let settings={weekStart:1}; try{Object.assign(settings,JSON.parse(localStorage.getItem(LS_SET)||"{}"));}catch(e){}
+settings.weekStart=1;

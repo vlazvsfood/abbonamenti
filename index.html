@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="it" class="fp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Medusa Tracker Abbonamenti">
+<meta name="theme-color" content="#04060C">
+<title>Medusa Tracker Abbonamenti</title>
+<!-- installazione sulla schermata Home -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,1,0&display=block" rel="stylesheet">
+<!-- Stili: l'ordine dei file conta -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lists.css">
+<link rel="stylesheet" href="css/tabbar.css">
+<link rel="stylesheet" href="css/calendar.css">
+<link rel="stylesheet" href="css/settings.css">
+<link rel="stylesheet" href="css/sheets.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+  <!-- PIANETA -->
+  <section class="view" id="v-planet" aria-label="Home">
+    <div class="topbar">
+      <button class="round" id="modeBtn" type="button" aria-label="Passa alla modalità giorno"><span class="ms" id="modeIco">light_mode</span></button>
+      <button class="round" id="addBtn" type="button" aria-label="Aggiungi abbonamento"><span class="ms">add</span></button>
+    </div>
+    <div id="banner"></div>
+    <div class="orbit-wrap" id="orbitWrap">
+      <canvas id="medusa" class="layer" style="z-index:1" role="img" aria-label="Medusa vista dall'alto: il corpo cresce con il numero di abbonamenti, ogni tentacolo è un abbonamento. Più è corto, più il rinnovo è vicino; più è spesso, più costa"></canvas>
+      <div id="orbs"></div>
+      <button type="button" class="info info-float" data-info="medusa" aria-label="Info sulla medusa"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button>
+      <div class="qcard" id="qcard" hidden></div>
+      <div class="hint" id="hint" hidden></div>
+    </div>
+    <div class="stats" hidden>
+      <div><div class="stat-big num" id="count">0</div><div class="stat-lbl" id="countLbl">Attivi</div></div>
+      <button class="toggle-total" id="totBtn" type="button" hidden aria-label="Passa da totale annuale a mensile">
+        <div class="stat-big num" id="total">0,00 €</div>
+        <div class="stat-lbl"><span id="totLbl">Totale annuale</span><span class="ms">swap_vert</span></div>
+      </button>
+    </div>
+    <div class="glass-card" id="nextCard" hidden><div class="ch-top"><div><div class="ch-l">Prossimi 30 giorni</div><div class="ch-v num" id="n30Val" style="color:var(--ink)">0,00 €</div></div><div class="ch-l" id="n30Cnt"></div></div><div id="n30List"></div></div>
+    <div class="list-head"><span class="lh-l"><span>Attivi</span><span class="cnt num" id="cntBadge">0</span></span><button class="sortbtn" id="sortBtn" type="button"><span id="sortLbl">Prossimo</span><span class="ms">swap_vert</span></button></div>
+    <div class="list" id="list"></div>
+    <div class="list-head" id="offHead" hidden><span>Disattivati</span></div>
+    <div class="list" id="offList"></div>
+  </section>
+
+  <!-- DETTAGLIO -->
+  <section class="view" id="v-det" aria-label="Dettaglio" hidden>
+    <div class="topbar"><h1 class="title">Dettaglio</h1><div class="topbtns"><button class="round" id="srchBtn" type="button" aria-label="Cerca"><span class="ms">search</span></button><button class="round" id="addBtn2" type="button" aria-label="Aggiungi abbonamento"><span class="ms">add</span></button></div></div>
+    <div class="search-wrap" id="srchWrap"><label class="search"><span class="ms">search</span><input id="srch" type="search" placeholder="Cerca" autocomplete="off" enterkeyhint="search" aria-label="Cerca abbonamento"><button type="button" id="srchClr" aria-label="Cancella ricerca" hidden><span class="ms">cancel</span></button></label><button type="button" class="bar-btn" id="srchCancel">Annulla</button></div>
+    <div class="seg wide" role="group" aria-label="Vista"><button type="button" id="detM">Mensile</button><button type="button" id="detY">Annuale</button></div>
+    <div class="glass-card msum" id="mSum"><div class="ms-h"><span class="ms-m" id="msMonth"></span><span class="ms-t num" id="msTot"></span></div><div class="bar"><span id="msBar"></span></div><div class="ms-s" id="msSub"></div></div>
+    <div class="dgroup" id="detList"></div>
+    <div class="dlabel" id="detOffLbl" hidden>Disattivati</div>
+    <div class="dgroup" id="detOff" hidden></div>
+    <div class="glass-card" id="statCard" hidden><div class="card-h">Per categoria</div><div id="statRows"></div></div>
+    <div class="dtotal" hidden><div><div class="dt-l" id="detTotLbl">Totale mensile</div><div class="dt-s" id="detCount"></div></div><div class="dt-v num" id="detTot">0,00 €</div></div>
+    <div class="glass-card chart-card" id="chartCard">
+      <div class="ch-period"><button type="button" class="ch-nav" id="chPrev" aria-label="Periodo precedente"><span class="ms">chevron_left</span></button><span class="ch-range" id="chRange"></span><button type="button" class="ch-nav" id="chNext" aria-label="Periodo successivo"><span class="ms">chevron_right</span></button><button type="button" class="ch-now" id="chNow">Oggi</button></div>
+      <div class="ch-top"><div><div class="ch-l" id="chLbl">Speso</div><div class="ch-v num" id="chVal">0,00 €</div></div><div style="text-align:right"><div class="ch-l" id="chPl">Totale periodo</div><div class="ch-p num" id="chProj">0,00 €</div></div></div>
+      <div class="chart-wrap" id="chWrap"><svg class="chart" id="chart" viewBox="0 0 320 120" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div class="ch-axis" id="chAxis" aria-hidden="true"></div>
+      <div class="ch-note">Scorri il grafico per cambiare periodo · stima basata sugli abbonamenti attivi oggi.</div>
+    </div>
+    <div class="glass-card" id="bgCard" hidden><div class="bg-top"><span>Budget mensile</span><span class="num" id="bgTxt"></span></div><div class="bar"><span id="bgBar"></span></div><div class="dt-s" id="bgSub"></div></div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section class="view" id="v-cal" aria-label="Calendario" hidden>
+    <div class="cal-top">
+      <div><div class="cal-year num" id="calYear"></div><div class="cal-month" id="calMonth"></div></div>
+      <div class="cal-nav">
+        <button class="cal-today" id="todayBtn" type="button">Oggi</button>
+        <button class="cal-arrow" id="prevM" type="button" aria-label="Mese precedente"><span class="ms">chevron_left</span></button>
+        <button class="cal-arrow" id="nextM" type="button" aria-label="Mese successivo"><span class="ms">chevron_right</span></button>
+      </div>
+    </div>
+    <div class="wdrow" id="calWd"></div>
+    <div class="grid" id="calGrid"></div>
+    <div class="cal-sum">
+      <div class="tile"><div class="v num" id="calTot">0,00 €</div><div class="l">Totale del mese</div></div>
+      <div class="tile"><div class="v num" id="calLeft">0,00 €</div><div class="l" id="calLeftLbl">Ancora da pagare</div></div>
+    </div>
+    <div class="cal-dayhead" id="calListTitle"></div>
+    <div class="evlist" id="calList"></div>
+  </section>
+
+  <!-- IMPOSTAZIONI -->
+  <section class="view" id="v-set" aria-label="Impostazioni" hidden>
+    <div class="topbar"><h1 class="title">Impostazioni</h1></div>
+
+    <div class="glabel">Aspetto</div>
+    <div class="group">
+      <div class="row"><span>Tema</span>
+        <span class="seg" role="group" aria-label="Tema"><button type="button" id="thAuto">Auto</button><button type="button" id="thLight">Giorno</button><button type="button" id="thDark">Notte</button></span></div>
+      <div class="row"><span>Lingua</span>
+        <span class="seg" role="group" aria-label="Lingua"><button type="button" id="lgIt">Italiano</button><button type="button" id="lgEn">English</button></span></div>
+      <div class="row"><span class="lbl-i"><span>Animazioni ridotte</span><button type="button" class="info" data-info="motion" aria-label="Info su Animazioni ridotte"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="lmOn" aria-label="Animazioni ridotte"></button></div>
+      <div class="row"><span class="lbl-i"><span>Nascondi importi</span><button type="button" class="info" data-info="privacy" aria-label="Info su Nascondi importi"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="pvOn" aria-label="Nascondi importi"></button></div>
+    </div>
+
+    <div class="glabel">Visualizzazione</div>
+    <div class="group">
+      <div class="row"><span>Totali predefiniti</span>
+        <span class="seg" role="group" aria-label="Totali predefiniti"><button type="button" id="dvM">Mensile</button><button type="button" id="dvY">Annuale</button></span></div>
+      <div class="row"><span>Ordina per</span>
+        <span class="seg" role="group" aria-label="Ordina elenco per"><button type="button" id="soNext">Rinnovo</button><button type="button" id="soCost">Costo</button><button type="button" id="soName">Nome</button></span></div>
+    </div>
+
+    <div class="glabel">Budget</div>
+    <div class="group">
+      <div class="row"><span class="lbl-i"><span>Budget mensile</span><button type="button" class="info" data-info="budget" aria-label="Info su Budget mensile"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="bgOn" aria-label="Budget mensile"></button></div>
+      <div class="row" id="bgRow"><label for="bgVal">Limite al mese</label><span class="inline-in"><input id="bgVal" inputmode="decimal" placeholder="100"> €</span></div>
+    </div>
+
+    <div class="glabel">Funzioni</div>
+    <div class="group">
+      <div class="row"><span>Statistiche per categoria</span><button type="button" class="tg" role="switch" id="stOn" aria-label="Statistiche per categoria"></button></div>
+      <div class="row"><span>Prove gratuite</span><button type="button" class="tg" role="switch" id="trOn" aria-label="Prove gratuite"></button></div>
+      <div class="row"><span>Grafico spesa annua</span><button type="button" class="tg" role="switch" id="chOn" aria-label="Grafico spesa annua"></button></div>
+      <div class="row"><span>Prossimi 30 giorni</span><button type="button" class="tg" role="switch" id="n30On" aria-label="Prossimi 30 giorni"></button></div>
+    </div>
+    <div class="group"><button type="button" class="row row-btn" id="advBtn"><span class="lbl-i"><span>Funzioni avanzate</span></span><span class="row-go"><span id="advCount"></span><span class="ms">chevron_right</span></span></button></div>
+
+    <div class="glabel">Dati</div>
+    <div class="group">
+      <div class="row"><span>Esporta in CSV</span><button class="link" type="button" id="csvBtn">Esporta</button></div>
+      <div class="row"><span class="lbl-i"><span>Copia backup</span><button type="button" class="info" data-info="copy" aria-label="Info su Copia backup"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button class="link" type="button" id="copyBtn">Copia</button></div>
+      <div class="row"><span class="lbl-i"><span>Ripristina da backup</span><button type="button" class="info" data-info="restore" aria-label="Info su Ripristina da backup"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button class="link" type="button" id="importBtn">Incolla</button></div>
+      <div class="row"><span style="color:var(--red)">Cancella tutti i dati</span><button class="link" style="color:var(--red)" type="button" id="wipeBtn">Cancella</button></div>
+    </div>
+    <p class="note" id="toolMsg" aria-live="polite"></p>
+    <p class="note" id="syncNote"></p>
+  </section>
+
+  <!-- FUNZIONI AVANZATE (sottopagina di Impostazioni) -->
+  <section class="view" id="v-adv" aria-label="Funzioni avanzate" hidden>
+    <div class="subbar"><button type="button" class="back" id="advBack"><span class="ms">chevron_left</span><span>Impostazioni</span></button></div>
+    <div class="topbar"><h1 class="title">Funzioni avanzate</h1><button type="button" class="info" data-info="advanced" aria-label="Info su Funzioni avanzate"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></div>
+    <div class="group">
+      <div class="row"><span>Quota condivisa</span><button type="button" class="tg" role="switch" id="shOn" aria-label="Quota condivisa"></button></div>
+      <div class="row"><span>Storico prezzi</span><button type="button" class="tg" role="switch" id="hiOn" aria-label="Storico prezzi"></button></div>
+      <div class="row"><span>Link e preavviso disdetta</span><button type="button" class="tg" role="switch" id="caOn" aria-label="Link e preavviso disdetta"></button></div>
+      <div class="row"><span>Valute estere</span><button type="button" class="tg" role="switch" id="fxOn" aria-label="Valute estere"></button></div>
+      <div class="row" id="fxUsd"><label for="rUSD">1 € in dollari</label><span class="inline-in"><input id="rUSD" inputmode="decimal" placeholder="1,08"> $</span></div>
+      <div class="row" id="fxGbp"><label for="rGBP">1 € in sterline</label><span class="inline-in"><input id="rGBP" inputmode="decimal" placeholder="0,85"> £</span></div>
+      <div class="row" id="fxChf"><label for="rCHF">1 € in franchi</label><span class="inline-in"><input id="rCHF" inputmode="decimal" placeholder="0,94"> CHF</span></div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sezioni">
+  <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
+  <button class="tab" role="tab" aria-selected="true" aria-label="Home" data-v="v-planet" type="button"><svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 126a98 98 0 0 1 196 0c0 9-7 15-16 15H46c-9 0-16-6-16-15Z" fill="currentColor" fill-opacity=".22"/><path d="M74 141c-4 22 12 32 2 52s4 34 0 44"/><path d="M110 141c-2 26 12 34 2 56s2 24 0 34"/><path d="M146 141c2 26-12 34-2 56s-2 24 0 34"/><path d="M182 141c4 22-12 32-2 52s-4 34 0 44"/></svg><span>Home</span></button>
+  <button class="tab" role="tab" aria-selected="false" aria-label="Dettaglio" data-v="v-det" type="button"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M82,64a6,6,0,0,1,6-6H216a6,6,0,0,1,0,12H88A6,6,0,0,1,82,64Zm134,58H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12Zm0,64H88a6,6,0,0,0,0,12H216a6,6,0,0,0,0-12ZM44,54A10,10,0,1,0,54,64,10,10,0,0,0,44,54Zm0,128a10,10,0,1,0,10,10A10,10,0,0,0,44,182Zm0-64a10,10,0,1,0,10,10A10,10,0,0,0,44,118Z"></path></svg><span>Dettaglio</span></button>
+  <button class="tab" role="tab" aria-selected="false" aria-label="Calendario" data-v="v-cal" type="button"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M208,34H182V24a6,6,0,0,0-12,0V34H86V24a6,6,0,0,0-12,0V34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34ZM48,46H74V56a6,6,0,0,0,12,0V46h84V56a6,6,0,0,0,12,0V46h26a2,2,0,0,1,2,2V82H46V48A2,2,0,0,1,48,46ZM208,210H48a2,2,0,0,1-2-2V94H210V208A2,2,0,0,1,208,210Zm-70-78a10,10,0,1,1-10-10A10,10,0,0,1,138,132Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,132ZM94,172a10,10,0,1,1-10-10A10,10,0,0,1,94,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,138,172Zm44,0a10,10,0,1,1-10-10A10,10,0,0,1,182,172Z"></path></svg><span>Calendario</span></button>
+  <button class="tab" role="tab" aria-selected="false" aria-label="Impostazioni" data-v="v-set" type="button"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M232,122H213.77a85.56,85.56,0,0,0-8.49-31.69l15.79-9.11a6,6,0,0,0-6-10.4l-15.8,9.12a86.72,86.72,0,0,0-23.19-23.19l9.12-15.8a6,6,0,0,0-10.4-6l-9.11,15.79A85.56,85.56,0,0,0,134,42.23V24a6,6,0,0,0-12,0V42.23a85.56,85.56,0,0,0-31.69,8.49L81.2,34.93a6,6,0,0,0-10.4,6l9.12,15.8A86.72,86.72,0,0,0,56.73,79.92L40.93,70.8a6,6,0,0,0-6,10.4l15.79,9.11A85.56,85.56,0,0,0,42.23,122H24a6,6,0,0,0,0,12H42.23a85.56,85.56,0,0,0,8.49,31.69L34.93,174.8a6,6,0,0,0,6,10.4l15.8-9.12a86.72,86.72,0,0,0,23.19,23.19l-9.12,15.8a6,6,0,0,0,10.4,6l9.11-15.79A85.56,85.56,0,0,0,122,213.77V232a6,6,0,0,0,12,0V213.77a85.56,85.56,0,0,0,31.69-8.49l9.11,15.79a6,6,0,0,0,5.21,3,5.93,5.93,0,0,0,3-.81,6,6,0,0,0,2.2-8.19l-9.12-15.8a86.72,86.72,0,0,0,23.19-23.19l15.8,9.12a6,6,0,0,0,6-10.4l-15.79-9.11A85.56,85.56,0,0,0,213.77,134H232a6,6,0,0,0,0-12ZM86,188.84A73.9,73.9,0,0,1,86,67.16L121.07,128ZM128,202a73.5,73.5,0,0,1-31.67-7.14L131.46,134h70.28A74.09,74.09,0,0,1,128,202Zm3.46-80L96.33,61.14A73.95,73.95,0,0,1,201.74,122Z"></path></svg><span>Impostazioni</span></button>
+</nav>
+
+<!-- EDITOR -->
+<div class="scrim" id="edScrim" role="dialog" aria-modal="true" aria-labelledby="pvName">
+  <form class="sheet" id="form" novalidate>
+    <div class="grab"></div>
+    <div class="sheet-bar"><button type="button" class="bar-btn" id="cancelBtn">Annulla</button><span class="bar-title" id="barTitle">Nuovo</span><button type="submit" class="bar-btn strong">Salva</button></div>
+    <div class="err" id="fErr" aria-live="polite"></div>
+    <div class="preview">
+      <div class="ico" id="pvIco"></div>
+      <div><div class="pv-name" id="pvName">Nuovo abbonamento</div><div class="pv-sub num" id="pvSub">Scegli icona e colore</div></div>
+    </div>
+    <div class="field"><label for="fName">Servizio</label><input id="fName" autocomplete="off" placeholder="Spotify"></div>
+    <div class="two">
+      <div class="field"><label for="fPrice">Prezzo (€)</label><input id="fPrice" inputmode="decimal" placeholder="10,99"></div>
+      <div class="field"><label for="fCycle">Cadenza</label>
+        <select id="fCycle"><option value="m">Mese</option><option value="b">2 mesi</option><option value="q">3 mesi</option><option value="s">6 mesi</option><option value="y">Anno</option><option value="w">Settimana</option></select></div>
+    </div>
+    <div class="field"><label for="fNext">Prossimo rinnovo</label><input id="fNext" type="date"></div>
+    <label class="switch" for="fActive"><span>Attivo</span><input type="checkbox" id="fActive" checked></label>
+    <details class="more" id="moreBox">
+      <summary><span>Altri dettagli</span><span class="ms">expand_more</span></summary>
+      <div class="more-in">
+    <div class="field"><span class="flabel">Icona</span><div class="icons" id="iconGrid"></div></div>
+    <div class="field"><span class="flabel">Colore</span><div class="colors" id="colorGrid"></div></div>
+    <div class="field"><label for="fCat">Categoria</label>
+        <select id="fCat"><option>TV e film</option><option>Sport</option><option>Musica</option><option>Shopping</option><option>Cloud</option><option>Giochi</option><option>Lavoro</option><option>Altro</option></select></div>
+    <div class="field"><label for="fPay">Pagamento</label><input id="fPay" autocomplete="off" placeholder="Visa, PayPal, addebito…"></div>
+    <div class="field" id="trialField"><label for="fTrial">Prova gratuita fino al</label><input id="fTrial" type="date"></div>
+    <div class="two" id="fxShareRow">
+      <div class="field" id="curField"><label for="fCur">Valuta</label><select id="fCur"><option value="EUR">Euro (€)</option><option value="USD">Dollaro ($)</option><option value="GBP">Sterlina (£)</option><option value="CHF">Franco svizzero</option></select></div>
+      <div class="field" id="peopleField"><label for="fPeople">Diviso tra</label><select id="fPeople"><option value="1">Solo io</option><option value="2">2 persone</option><option value="3">3 persone</option><option value="4">4 persone</option><option value="5">5 persone</option><option value="6">6 persone</option></select></div>
+    </div>
+    <div class="field" id="cancelField"><label for="fLink">Pagina di disdetta</label><input id="fLink" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
+      <div class="two" style="margin-top:4px"><div class="field"><label for="fNotice">Preavviso (giorni)</label><input id="fNotice" inputmode="numeric" placeholder="0"></div><div class="field" style="justify-content:flex-end"><a class="open-link" id="fLinkOpen" href="#" target="_blank" rel="noopener">Apri pagina</a></div></div></div>
+    <div class="field" id="histField"><span class="flabel">Storico prezzi</span><div class="hist" id="histList"></div></div>
+      </div>
+    </details>
+    <button class="del-row" type="button" id="delBtn" hidden>Elimina abbonamento</button>
+  </form>
+</div>
+
+<div class="scrim" id="impScrim" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="pv-name" id="impTitle">Ripristina da backup</div>
+    <textarea id="impText" aria-label="Testo del backup"></textarea>
+    <div class="err" id="impErr" aria-live="polite"></div>
+    <div class="actions"><button class="btn" type="button" id="impCancel">Annulla</button><button class="btn primary" type="button" id="impOk">Ripristina</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="ms" id="toastIco">check_circle</span><span id="toastTxt"></span><button type="button" id="toastBtn"></button></div>
+<div class="info-scrim" id="infoScrim" role="dialog" aria-modal="true" aria-labelledby="infoT" aria-describedby="infoM">
+  <div class="info-pop">
+    <div class="info-ic" aria-hidden="true"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></div>
+    <div class="info-t" id="infoT"></div>
+    <div class="info-m" id="infoM"></div>
+    <button type="button" class="info-ok" id="infoOk">Ho capito</button>
+  </div>
+</div>
+<div class="alert-scrim" id="gaScrim" role="alertdialog" aria-modal="true" aria-labelledby="gaTitle" aria-describedby="gaText">
+  <div class="alert">
+    <div class="alert-body"><div class="alert-title" id="gaTitle"></div><div class="alert-msg" id="gaText"></div></div>
+    <button type="button" class="red" id="gaYes"></button>
+    <button type="button" class="bold" id="gaNo">Annulla</button>
+  </div>
+</div>
+<div class="alert-scrim" id="cfScrim" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle" aria-describedby="cfText">
+  <div class="alert">
+    <div class="alert-body"><div class="ico" id="cfIco"></div><div class="alert-title" id="cfTitle"></div><div class="alert-msg" id="cfText"></div></div>
+    <button type="button" class="red" id="cfYes">Elimina abbonamento</button>
+    <button type="button" id="cfOff">Disattiva</button>
+    <button type="button" class="bold" id="cfNo">Annulla</button>
+  </div>
+</div>
+
+<!-- Script: condividono le variabili globali, l'ordine conta -->
+<script src="js/icons.js"></script>
+<script src="js/config.js"></script>
+<script src="js/state.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/dates.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/detail.js"></script>
+<script src="js/render.js"></script>
+<script src="js/medusa.js"></script>
+<script src="js/seabed.js"></script>
+<script src="js/loop.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/tabs.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/editor.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

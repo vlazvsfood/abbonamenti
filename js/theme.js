@@ -1,0 +1,23 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · js/theme.js
+   Tema giorno/notte: automatico o scelto dall'utente
+   I file JS condividono le stesse variabili globali: vanno caricati
+   nell'ordine indicato in index.html.
+   ========================================================================== */
+"use strict";
+
+/* ================= tema giorno/notte ================= */
+let isDark=true;
+function hostDark(){const t=document.documentElement.getAttribute("data-theme");if(t==="dark")return true;if(t==="light")return false;return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);}
+function applyTheme(rerender){
+  const pref=settings.theme||"auto"; isDark=pref==="dark"||(pref==="auto"&&hostDark());
+  document.documentElement.setAttribute("data-mode",isDark?"dark":"light");
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",isDark?"#04060C":"#F2F2F7");
+  const mi=document.getElementById("modeIco"), mb=document.getElementById("modeBtn");
+  if(mi){mi.textContent=isDark?"light_mode":"dark_mode";mb.setAttribute("aria-label",isDark?"Passa alla modalità giorno":"Passa alla modalità notte");}
+  ["thAuto","thLight","thDark"].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.setAttribute("aria-pressed",pref===["auto","light","dark"][i]);});
+  if(rerender){render(); if(document.getElementById("edScrim").classList.contains("open")) syncPicker();}
+}
+function setTheme(p){settings.theme=p;try{localStorage.setItem(LS_SET,JSON.stringify(settings));}catch(e){}applyTheme(true);}
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{if((settings.theme||"auto")==="auto")applyTheme(true);});}catch(e){}
+try{new MutationObserver(()=>{if((settings.theme||"auto")==="auto"){const was=isDark;applyTheme(false);if(was!==isDark)applyTheme(true);}}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});}catch(e){}
