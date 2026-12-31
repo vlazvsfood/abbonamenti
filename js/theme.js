@@ -12,7 +12,7 @@ function hostDark(){const t=document.documentElement.getAttribute("data-theme");
 function applyTheme(rerender){
   const pref=settings.theme||"auto"; isDark=pref==="dark"||(pref==="auto"&&hostDark());
   document.documentElement.setAttribute("data-mode",isDark?"dark":"light");
-  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",isDark?"#04060C":"#F2F2F7");
+  const m=document.querySelector('meta[name="theme-color"]'); if(m) m.setAttribute("content",isDark?"#08121A":"#EFE9D8");  // colore della fascia di sistema: uguale al fondo del fondale
   const mi=document.getElementById("modeIco"), mb=document.getElementById("modeBtn");
   if(mi){mi.textContent=isDark?"light_mode":"dark_mode";mb.setAttribute("aria-label",isDark?"Passa alla modalità giorno":"Passa alla modalità notte");}
   ["thAuto","thLight","thDark"].forEach((id,i)=>{const e=document.getElementById(id);if(e)e.setAttribute("aria-pressed",pref===["auto","light","dark"][i]);});

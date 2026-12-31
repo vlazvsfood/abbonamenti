@@ -20,10 +20,9 @@ function glass(el,c,big){
 }
 const PRESETS=[["Sky","tv","#0A84FF","TV e film"],["DAZN","soccer","#FFD60A","Sport"],["Spotify","music","#30D158","Musica"],["Amazon Prime","cube","#40C8E0","Shopping"],["Netflix","film","#FF453A","TV e film"],["Disney+","play","#5E5CE6","TV e film"],["NOW","tv","#63E6BE","TV e film"],["YouTube Premium","play","#FF453A","TV e film"],["iCloud+","cloud","#0A84FF","Cloud"]];
 const CYCLE={m:{l:"mese",mo:1},b:{l:"2 mesi",mo:2},q:{l:"3 mesi",mo:3},s:{l:"6 mesi",mo:6},y:{l:"anno",mo:12},w:{l:"settimana",d:7}};
-// la pagina che scorre è <main> (la finestra resta ferma, come in un'app): barra in basso sempre al suo posto
-const pageEl=()=>document.querySelector("main");
-const pageY=()=>{const m=pageEl();return m?m.scrollTop:0;};
-function pageTo(y,smooth){const m=pageEl();if(!m)return;try{m.scrollTo({top:y,behavior:smooth?"smooth":"auto"});}catch(e){m.scrollTop=y;}}
+// scorrimento della pagina
+const pageY=()=>window.scrollY||document.documentElement.scrollTop||0;
+function pageTo(y,smooth){try{window.scrollTo({top:y,behavior:smooth?"smooth":"auto"});}catch(e){window.scrollTo(0,y);}}
 const LS_KEY="abbonamenti.v1", LS_SET="abbonamenti.settings";
 // account Medusa (Supabase): indirizzo del progetto e chiave pubblica.
 // La chiave "publishable" può stare nel codice: i dati sono protetti dalle regole del database.

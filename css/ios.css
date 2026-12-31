@@ -121,13 +121,11 @@ html.sheet-open .tabbar{transform:translateX(-50%) scale(.94);opacity:0}
 }
 :root[data-mode="light"] .alert button:active{background:var(--capsule)}
 
-/* ---------- guscio dell'app: la finestra resta ferma e scorre solo il contenuto ----------
-   Così la barra in basso è sempre nello stesso punto, non compaiono spazi neri
-   sotto le pagine corte e il rimbalzo mostra il fondale invece del vuoto. */
-html,body{height:100%;overflow:hidden}
-html{background:#04111F}
-:root[data-mode="light"]{background:#E7F4F6}
-main{position:fixed;inset:0;max-width:none;margin:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-main>*{max-width:520px;margin-left:auto;margin-right:auto}
-main>.view{width:100%}
-html.locked main{overflow:hidden}
+/* ---------- bordo inferiore su iPhone (app sulla schermata Home) ----------
+   iOS a volte lascia una fascia in fondo allo schermo fuori dalla pagina (succede soprattutto dopo
+   aver usato la tastiera). La fascia prende il colore di fondo della pagina: lo facciamo uguale al
+   fondo del fondale marino, così non si vede nessuno stacco. */
+html{background:#08121A}
+:root[data-mode="light"]{background:#EFE9D8}
+body{min-height:100vh}
+@media (display-mode: standalone){main{min-height:100vh}}

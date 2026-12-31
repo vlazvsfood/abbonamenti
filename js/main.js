@@ -42,7 +42,7 @@ const overlayOpen=()=>!!document.querySelector(".scrim.open,.alert-scrim.open,.i
 (function(){const html=document.documentElement; let lockedY=null;
   function sync(){const open=overlayOpen();
     const sheet=$("edScrim").classList.contains("open");
-    if(sheet&&!html.classList.contains("sheet-open")){document.querySelector("main").style.transformOrigin="50% 45%";html.classList.add("sheet-open");}
+    if(sheet&&!html.classList.contains("sheet-open")){document.querySelector("main").style.transformOrigin="50% "+(pageY()+innerHeight*0.45)+"px";html.classList.add("sheet-open");}
     else if(!sheet) html.classList.remove("sheet-open");
     if(open&&lockedY===null){lockedY=pageY();html.classList.add("locked");}
     else if(!open&&lockedY!==null){
@@ -77,6 +77,23 @@ const overlayOpen=()=>!!document.querySelector(".scrim.open,.alert-scrim.open,.i
   d.addEventListener("toggle",()=>{if(!d.open) return; const sh=d.closest(".sheet"); if(!sh) return;
     const bar=sh.querySelector(".sheet-bar"), top=d.offsetTop-(bar?bar.offsetHeight:0)-8;
     setTimeout(()=>{try{sh.scrollTo({top:Math.max(0,top),behavior:reduce?"auto":"smooth"});}catch(e){sh.scrollTop=top;}},40);});
+})();
+
+/* app sulla Home di iPhone: dopo che si chiude la tastiera, iOS a volte lascia lo schermo più corto
+   (barra in basso troppo alta e fascia nera sotto) fino a quando l'app non viene chiusa.
+   Se succede, si fa rimisurare la pagina nascondendola e mostrandola per un istante. */
+(function(){
+  const standalone=navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  if(!standalone) return;
+  let maxH=innerHeight;
+  addEventListener("resize",()=>{if(innerHeight>maxH)maxH=innerHeight;});
+  addEventListener("orientationchange",()=>{maxH=0;setTimeout(()=>{maxH=innerHeight;},400);});
+  document.addEventListener("focusout",()=>{setTimeout(()=>{
+    const a=document.activeElement; if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;   // tastiera ancora aperta
+    if(innerHeight>=maxH-4) return;
+    const m=document.querySelector("main"), y=pageY();
+    m.style.display="none"; void m.offsetHeight; m.style.display=""; pageTo(y);
+  },140);});
 })();
 
 /* chiude la cosa aperta più in alto: con Esc sul computer e con il tasto Indietro su Android */

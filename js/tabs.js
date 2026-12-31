@@ -97,7 +97,7 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   m.addEventListener("mouseup",e=>end(e.clientX,e.clientY));
 })();
 (function(){let lastY=pageY(),acc=0;const tb=$("tabbar");
-  pageEl().addEventListener("scroll",()=>{const y=pageY(),d=y-lastY;lastY=y;
+  window.addEventListener("scroll",()=>{const y=pageY(),d=y-lastY;lastY=y;
     
     acc=(Math.sign(d)===Math.sign(acc))?acc+d:d;
     if(acc>14&&y>60)tb.classList.add("mini"); else if(acc<-14||y<30)tb.classList.remove("mini");},{passive:true});
