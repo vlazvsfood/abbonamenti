@@ -1,12 +1,12 @@
 {
-  "name": "Medusa Tracker Abbonamenti",
-  "short_name": "Medusa Tracker Abbonamenti",
+  "name": "Medusa Tracker",
+  "short_name": "Medusa Tracker",
   "description": "Tieni sotto controllo i tuoi abbonamenti: rinnovi, costi e calendario.",
   "lang": "it",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#04111F",
   "theme_color": "#04060C",
   "icons": [

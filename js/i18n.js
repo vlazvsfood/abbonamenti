@@ -115,7 +115,7 @@ function trNode(n){
   }
 }
 let trBusy=false;
-function applyLang(){trBusy=true;trNode(document.body);document.documentElement.lang=lang();document.title="Medusa Tracker Abbonamenti";trBusy=false;}
+function applyLang(){trBusy=true;trNode(document.body);document.documentElement.lang=lang();document.title="Medusa Tracker";trBusy=false;}
 new MutationObserver(ms=>{ if(trBusy) return; trBusy=true;
   for(const m of ms){ if(m.type==="characterData") trNode(m.target); else if(m.type==="attributes") trNode(m.target); else m.addedNodes.forEach(trNode); }
   trBusy=false; }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});

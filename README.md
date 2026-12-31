@@ -1,4 +1,4 @@
-# Medusa Tracker Abbonamenti (versione indipendente)
+# Medusa Tracker
 
 Web app per tenere sotto controllo gli abbonamenti. Nella Home una medusa vista
 dall'alto rappresenta gli abbonamenti attivi:

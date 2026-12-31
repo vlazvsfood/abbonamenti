@@ -65,3 +65,4 @@ html.auth-on main,html.auth-on .tabbar{visibility:hidden}
 .acc-txt b{font:600 16px var(--f);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .acc-txt small{font:400 13px var(--f);color:var(--muted);margin-top:2px}
 .acc-txt small.warn{color:var(--red)}
+.auth-detail{display:block;margin-top:6px;font:400 12px/1.35 ui-monospace,Menlo,monospace;opacity:.8;word-break:break-word}

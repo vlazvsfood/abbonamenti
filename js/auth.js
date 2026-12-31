@@ -106,13 +106,17 @@ function showAuth(m){
   $("auSwTxt").textContent=m==="in"?"Non hai un account?":m==="up"?"Hai già un account?":"";
   $("auSwitch").textContent=m==="in"?"Registrati":"Torna all'accesso";
   authMsg(""); $("auGo").disabled=false;
+  if($("auPw").type!=="password") toggleEye();
   if(window.matchMedia&&matchMedia("(pointer:fine)").matches) setTimeout(()=>{(m==="newpw"?$("auPw"):$("auEmail")).focus();},80);
 }
 function hideAuth(){const A=$("auth");if(A.hidden)return;A.classList.add("leaving");document.documentElement.classList.remove("auth-on");
   requestAnimationFrame(()=>{sizeGlobe();placeAllThumbs();});
   setTimeout(()=>{A.hidden=true;A.classList.remove("leaving");},reduce?0:420);
   $("auPw").value="";}
-function authMsg(t,ok){const m=$("auMsg");m.textContent=t;m.hidden=!t;m.classList.toggle("ok",!!ok);}
+function authMsg(t,ok,detail){const m=$("auMsg");m.textContent=t;m.hidden=!t;m.classList.toggle("ok",!!ok);
+  if(detail){const d=document.createElement("small");d.className="auth-detail";d.setAttribute("translate","no");d.textContent=detail;m.appendChild(d);}}
+// dettaglio tecnico dell'errore (serve a capire cosa è successo)
+function errDetail(e){if(!e)return "";const p=[e.code||e.error_code,e.status,e.message||e.error_description||e.msg].filter(Boolean);return p.length?"Dettaglio: "+p.join(" · "):"";}
 function authErr(e){
   const s=((e&&(e.message||e.error_description||e.msg))||"")+" "+((e&&e.code)||"");
   if(/invalid login credentials|invalid_credentials/i.test(s)) return "Email o password non corretti.";
@@ -122,6 +126,10 @@ function authErr(e){
   if(/same.*password|same_password/i.test(s)) return "La nuova password deve essere diversa da quella vecchia.";
   if(/rate limit|security purposes|over_email_send_rate_limit|too many/i.test(s)) return "Troppi tentativi: riprova tra qualche minuto.";
   if(/invalid.*email|email_address_invalid|validate email/i.test(s)) return "Questa email non sembra valida.";
+  if(/error sending|confirmation email|not authorized|smtp/i.test(s)) return "Non riesco a mandare l'email di conferma. In Supabase spegni “Confirm email” (Authentication → Sign In / Providers → Email).";
+  if(/signups? not allowed|signup_disabled|signups are disabled/i.test(s)) return "Le registrazioni sono chiuse. In Supabase attiva “Allow new users to sign up”.";
+  if(/invalid api key|no api key|apikey/i.test(s)) return "La chiave del progetto non è valida: controlla SB_KEY in js/config.js.";
+  if(/database error/i.test(s)) return "Il database ha rifiutato la registrazione: controlla di aver eseguito schema.sql.";
   if(/fetch|network|load failed|offline/i.test(s)||navigator.onLine===false) return "Nessuna connessione a internet.";
   return "Qualcosa non ha funzionato. Riprova.";
 }
@@ -151,14 +159,20 @@ $("auForm").addEventListener("submit",async e=>{
       const {data}=await sb.auth.getSession(); if(data&&data.session) enterApp(data.session.user);
       hideAuth(); toast("Password aggiornata");
     }
-  }catch(err){authMsg(authErr(err));}
+  }catch(err){const t=authErr(err);authMsg(t,false,errDetail(err));try{console.warn("auth",err);}catch(e){}}
   finally{$("auGo").disabled=false;}
 });
 $("auSwitch").onclick=()=>showAuth(authMode==="in"?"up":"in");
 $("auForgot").onclick=()=>{const em=$("auEmail").value;showAuth("forgot");$("auEmail").value=em;};
 $("auBack").onclick=()=>showAuth("in");
-$("auEye").onclick=()=>{const p=$("auPw"),show=p.type==="password";p.type=show?"text":"password";
-  $("auEye").setAttribute("aria-pressed",show);$("auEye").setAttribute("aria-label",show?"Nascondi password":"Mostra password");};
+// occhio: mostra / nasconde la password senza chiudere la tastiera e senza spostare il cursore
+function toggleEye(){const p=$("auPw"),show=p.type==="password",pos=p.selectionStart,had=document.activeElement===p;
+  p.type=show?"text":"password";
+  if(had){try{p.focus();p.setSelectionRange(pos,pos);}catch(e){}}
+  $("auEye").setAttribute("aria-pressed",show);$("auEye").setAttribute("aria-label",show?"Nascondi password":"Mostra password");}
+$("auEye").addEventListener("pointerdown",e=>e.preventDefault());
+$("auEye").addEventListener("mousedown",e=>e.preventDefault());
+$("auEye").addEventListener("click",e=>{e.preventDefault();toggleEye();});
 
 /* ---------- Impostazioni → Account ---------- */
 $("logoutBtn").onclick=async()=>{
