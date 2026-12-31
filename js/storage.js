@@ -22,7 +22,9 @@ let store=null;
 const storeKey=uid=>"medusa.u."+uid;
 function storeLoad(uid){let s=null;try{s=JSON.parse(localStorage.getItem(storeKey(uid))||"null");}catch(e){}
   s=s&&typeof s==="object"?s:{};
-  return {subs:Array.isArray(s.subs)?s.subs.map(norm):[],dirty:s.dirty||{},gone:s.gone||{},last:s.last||0};}
+  const pf=s.profile&&typeof s.profile==="object"?s.profile:{};
+  return {subs:Array.isArray(s.subs)?s.subs.map(norm):[],dirty:s.dirty||{},gone:s.gone||{},last:s.last||0,
+    profile:{name:String(pf.name||""),avatar:String(pf.avatar||""),updated:pf.updated||0,dirty:!!pf.dirty}};}
 function storeSave(){if(!store||!cloudUser)return;try{localStorage.setItem(storeKey(cloudUser.id),JSON.stringify(store));}catch(e){}}
 
 /* ---------- salva / elimina: uguali per tutte le modalità ---------- */
@@ -80,12 +82,31 @@ async function syncNow(){
       }
     }
     store.last=Date.now(); storeSave(); setCloudState("ok");
+    syncProfile();
   }catch(e){
     setCloudState(navigator.onLine===false?"offline":"error");
     if(e&&(e.status===401||/jwt|token/i.test(e.message||""))) sb.auth.refreshSession().catch(()=>{});
   }finally{
     syncing=false; if(syncAgain){syncAgain=false;scheduleSync(300);}
   }
+}
+/* profilo (nome e foto): stessa regola, vince la modifica più recente.
+   Se la tabella non c'è ancora (schema.sql non rieseguito) non blocca il resto. */
+let profileMissing=false;
+async function syncProfile(){
+  if(!sb||!cloudUser||!store) return;
+  const p=store.profile;
+  try{
+    const {data,error}=await sb.from("profiles").select("name,avatar,updated").maybeSingle();
+    if(error) throw error;
+    profileMissing=false;
+    if(data&&(data.updated||0)>(p.updated||0)&&!p.dirty){store.profile={name:data.name||"",avatar:data.avatar||"",updated:data.updated||0,dirty:false};storeSave();renderAccount();return;}
+    if(p.dirty||(!data&&(p.name||p.avatar))){
+      const {error:e2}=await sb.from("profiles").upsert({user_id:cloudUser.id,name:p.name,avatar:p.avatar,updated:p.updated||Date.now()},{onConflict:"user_id"});
+      if(e2) throw e2;
+      if(store.profile===p) {p.dirty=false;storeSave();}
+    }
+  }catch(e){profileMissing=/relation|does not exist|schema cache|42P01|PGRST205/i.test((e&&(e.message||e.code))||"");}
 }
 const pendingCount=()=>store?Object.keys(store.dirty).length:0;
 

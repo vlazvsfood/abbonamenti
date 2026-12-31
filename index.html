@@ -51,6 +51,15 @@
     <div class="glass-card" id="nextCard" hidden><div class="ch-top"><div><div class="ch-l">Prossimi 30 giorni</div><div class="ch-v num" id="n30Val" style="color:var(--ink)">0,00 €</div></div><div class="ch-l" id="n30Cnt"></div></div><div id="n30List"></div></div>
     <div class="list-head"><span class="lh-l"><span>Attivi</span><span class="cnt num" id="cntBadge">0</span></span><button class="sortbtn" id="sortBtn" type="button"><span id="sortLbl">Prossimo</span><span class="ms">swap_vert</span></button></div>
     <div class="list" id="list"></div>
+    <!-- servizi suggeriti: restano disponibili anche dopo il primo abbonamento, chiusi in un pulsante -->
+    <div class="quick" id="quickAdd" hidden>
+      <button type="button" class="quick-head" id="quickBtn" aria-expanded="false" aria-controls="quickBody">
+        <span class="quick-plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M6 12h12"/></svg></span>
+        <span class="quick-txt">Aggiungi un servizio</span>
+        <svg class="quick-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </button>
+      <div class="quick-body" id="quickBody" hidden><p class="quick-sub">Tocca un servizio per partire: icona e colore li puoi cambiare.</p><div class="chips" id="quickChips"></div></div>
+    </div>
     <div class="list-head" id="offHead" hidden><span>Disattivati</span></div>
     <div class="list" id="offList"></div>
   </section>
@@ -101,7 +110,7 @@
 
     <div class="glabel" id="accLabel" hidden>Account</div>
     <div class="group" id="accGroup" hidden>
-      <div class="row acc-row"><span class="acc-av" id="accAv" aria-hidden="true">?</span><span class="acc-txt"><b id="accEmail"></b><small id="accSync">Sincronizzato</small></span></div>
+      <button type="button" class="row row-btn acc-row" id="accEdit" aria-label="Modifica profilo"><span class="acc-av" id="accAv" aria-hidden="true">?</span><span class="acc-txt"><b id="accEmail"></b><small id="accSync">Sincronizzato</small></span><svg class="acc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="row"><span>Esci dall'account</span><button class="link" type="button" id="logoutBtn">Esci</button></div>
       <div class="row"><span style="color:var(--red)">Elimina account</span><button class="link" style="color:var(--red)" type="button" id="delAccBtn">Elimina</button></div>
     </div>
@@ -123,10 +132,8 @@
     <div class="glabel">Funzioni</div>
     <div class="group">
       <div class="row"><span>Statistiche per categoria</span><button type="button" class="tg" role="switch" id="stOn" aria-label="Statistiche per categoria"></button></div>
-      <div class="row"><span>Prove gratuite</span><button type="button" class="tg" role="switch" id="trOn" aria-label="Prove gratuite"></button></div>
       <div class="row"><span>Grafico spesa annua</span><button type="button" class="tg" role="switch" id="chOn" aria-label="Grafico spesa annua"></button></div>
       <div class="row"><span>Prossimi 30 giorni</span><button type="button" class="tg" role="switch" id="n30On" aria-label="Prossimi 30 giorni"></button></div>
-      <div class="row"><span>Storico prezzi</span><button type="button" class="tg" role="switch" id="hiOn" aria-label="Storico prezzi"></button></div>
     </div>
 
     <div class="glabel">Dati</div>
@@ -174,6 +181,22 @@
 </nav>
 
 <!-- EDITOR -->
+<!-- PROFILO: nome e foto -->
+<div class="scrim" id="pfScrim" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
+  <div class="sheet pf-sheet">
+    <div class="grab"></div>
+    <div class="sheet-bar"><button type="button" class="sheet-circle" id="pfCancel" aria-label="Annulla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><span class="bar-title" id="pfTitle">Profilo</span><button type="button" class="sheet-circle primary" id="pfSave" aria-label="Salva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
+    <div class="pf-top">
+      <button type="button" class="pf-av" id="pfAv" aria-label="Scegli foto"><span id="pfInit">?</span><span class="pf-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span></button>
+      <div class="pf-actions"><button type="button" class="link" id="pfPhoto">Scegli foto</button><button type="button" class="link pf-del" id="pfRemove">Rimuovi foto</button></div>
+      <input type="file" id="pfFile" accept="image/*" hidden>
+    </div>
+    <div class="field"><label for="pfName">Nome</label><input id="pfName" autocomplete="name" maxlength="40" placeholder="Come vuoi essere chiamato"></div>
+    <p class="pf-note" id="pfEmail"></p>
+    <div class="err" id="pfErr" aria-live="polite"></div>
+  </div>
+</div>
+
 <div class="scrim" id="edScrim" role="dialog" aria-modal="true" aria-labelledby="pvName">
   <form class="sheet" id="form" novalidate>
     <div class="grab"></div>
@@ -198,7 +221,7 @@
     <div class="field"><span class="flabel">Colore</span><div class="colors" id="colorGrid"></div></div>
     <div class="field"><label for="fCat">Categoria</label>
         <select id="fCat"><option>TV e film</option><option>Sport</option><option>Musica</option><option>Shopping</option><option>Cloud</option><option>Giochi</option><option>Lavoro</option><option>Altro</option></select></div>
-    <div class="field"><label for="fPay">Pagamento</label><input id="fPay" autocomplete="off" placeholder="Visa, PayPal, addebito…"></div>
+    <div class="field"><label for="fPay">Pagamento</label><select id="fPay"><option value="">Non specificato</option><option>Carta di credito</option><option>Carta di debito</option><option>Carta prepagata</option><option>Addebito bancario</option><option>Bonifico</option><option>PayPal</option><option>Apple Pay</option><option>Google Pay</option><option>Satispay</option><option>App Store</option><option>Google Play</option><option>Credito telefonico</option><option>Contanti</option><option>Altro</option></select></div>
     <div class="field" id="trialField"><label for="fTrial">Prova gratuita fino al</label><input id="fTrial" type="date"></div>
     <div class="field" id="histField"><span class="flabel">Storico prezzi</span><div class="hist" id="histList"></div></div>
       </div>

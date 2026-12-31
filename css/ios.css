@@ -31,7 +31,7 @@
 .scrim::before{content:"";position:absolute;inset:0;background:var(--dim);opacity:0;transition:opacity .4s ease}
 .scrim.open{visibility:visible;pointer-events:auto;transition:visibility 0s}
 .scrim.open::before{opacity:1;transition:opacity .35s ease}
-.scrim .sheet{position:relative;width:calc(100% - 12px);margin:0 6px 6px;border-radius:38px;max-height:calc(100% - 18px);max-height:calc(100dvh - 18px);
+.scrim .sheet{position:relative;width:calc(100% - 16px);margin:0 8px 8px;border-radius:38px;max-height:calc(100% - 18px);max-height:calc(var(--vvh,100dvh) - env(safe-area-inset-top) - 22px);
   background:var(--sheet);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
   border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -10px 40px rgba(0,0,0,.35);
   padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
@@ -61,15 +61,14 @@ html.sheet-open .tabbar{transform:translateX(-50%) scale(.94);opacity:0}
 .alert-scrim:not(.open) .alert{transform:scale(1.08)}
 .info-scrim:not(.open) .info-pop{transform:scale(1.08)}
 /* avviso iOS 26: vetro, angoli ampi, pulsanti a capsula affiancati */
-.alert{width:300px;border-radius:34px;display:flex;flex-wrap:wrap;gap:10px;padding:6px 16px 16px}
+.alert{width:min(320px,calc(100vw - 40px));border-radius:34px;display:flex;flex-wrap:wrap;gap:10px;padding:6px 16px 16px}
 .alert-body{flex-basis:100%;padding:18px 6px 8px}
-.alert button,.alert button.red,.alert button.bold{flex:1 1 0;min-width:0;border:0;border-radius:999px;background:var(--capsule);height:48px;padding:0 12px;font:600 17px var(--f);color:var(--ink)}
+.alert button,.alert button.red,.alert button.bold{flex:1 1 0;min-width:0;border:0;border-radius:999px;background:var(--capsule);height:48px;padding:0 6px;font:600 16px var(--f);color:var(--ink)}
 .alert button.red{color:var(--red);order:2}
 .alert button.bold{order:1}
 .alert button:active{background:var(--capsule);filter:brightness(1.35)}
 .alert button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.alert:has(button:nth-of-type(3)) button,.alert.stack button{flex-basis:100%}
-.alert.stack button.red{order:1}.alert.stack button.bold{order:2}
+.alert:has(button:nth-of-type(3)) button{flex-basis:100%}
 .info-pop{border-radius:34px;padding:24px 18px 16px}
 .info-ok,:root[data-mode="light"] .info-ok{margin-top:10px;border:0;border-radius:999px;height:48px;padding:0;background:var(--accent);color:#fff}
 
@@ -121,3 +120,14 @@ html.sheet-open .tabbar{transform:translateX(-50%) scale(.94);opacity:0}
   html.sheet-open main{transform:none}
 }
 :root[data-mode="light"] .alert button:active{background:var(--capsule)}
+
+/* ---------- guscio dell'app: la finestra resta ferma e scorre solo il contenuto ----------
+   Così la barra in basso è sempre nello stesso punto, non compaiono spazi neri
+   sotto le pagine corte e il rimbalzo mostra il fondale invece del vuoto. */
+html,body{height:100%;overflow:hidden}
+html{background:#04111F}
+:root[data-mode="light"]{background:#E7F4F6}
+main{position:fixed;inset:0;max-width:none;margin:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+main>*{max-width:520px;margin-left:auto;margin-right:auto}
+main>.view{width:100%}
+html.locked main{overflow:hidden}

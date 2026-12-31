@@ -70,6 +70,11 @@ function renderNext30(){
   $("n30List").replaceChildren(...items.slice(0,6).map(([d,x])=>{const r=document.createElement("div");r.className="n30";r.innerHTML='<span class="n30-dot"></span><span class="n30-n"></span><span class="n30-d"></span><span class="num n30-p"></span>';
     r.firstChild.style.background=x.color;r.children[1].textContent=x.name;r.children[2].textContent=fmtDate(d);r.children[3].textContent=eur(eurPrice(x));return r;}));
 }
+// pulsanti dei servizi suggeriti (Netflix, Spotify…)
+function fillChips(c){c.replaceChildren();
+  PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<i class="ms"></i><span></span>';
+    b.querySelector("i").innerHTML=svgIco(p[1]);glass(b.querySelector("i"),p[2]);b.querySelector("span").textContent=p[0];
+    b.onclick=()=>openForm({name:p[0],icon:p[1],color:p[2],cat:p[3]});c.appendChild(b);});}
 function render(){
   const act=subs.filter(s=>s.active), off=subs.filter(s=>!s.active);
   $("cntBadge").textContent=act.length; $("count").textContent=act.length; $("countLbl").textContent=act.length===1?"Attivo":"Attivi";
@@ -81,13 +86,11 @@ function render(){
   if(!subs.length){
     const e=document.createElement("div");e.className="empty";
     e.innerHTML='<strong>Aggiungi il primo abbonamento</strong><span>Tocca un servizio per partire: icona e colore li puoi cambiare.</span><div class="chips"></div>';
-    const c=e.querySelector(".chips");
-    PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<i class="ms"></i><span></span>';
-      b.querySelector("i").innerHTML=svgIco(p[1]);glass(b.querySelector("i"),p[2]);b.querySelector("span").textContent=p[0];
-      b.onclick=()=>openForm({name:p[0],icon:p[1],color:p[2],cat:p[3]});c.appendChild(b);});
+    fillChips(e.querySelector(".chips"));
     L.replaceChildren(e);
   } else if(!act.length){const e=document.createElement("div");e.className="empty";e.textContent="Nessun abbonamento attivo.";L.replaceChildren(e);}
   else L.replaceChildren(...sorted.map(s=>itemEl(s)));
+  $("quickAdd").hidden=!subs.length; if(subs.length) fillChips($("quickChips"));
   $("offHead").hidden=!off.length; $("offList").replaceChildren(...off.map(s=>itemEl(s)));
   buildOrbs(); renderCal(); renderDet(); renderChart(); renderNext30();
 }

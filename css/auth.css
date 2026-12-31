@@ -66,3 +66,23 @@ html.auth-on main,html.auth-on .tabbar{visibility:hidden}
 .acc-txt small{font:400 13px var(--f);color:var(--muted);margin-top:2px}
 .acc-txt small.warn{color:var(--red)}
 .auth-detail{display:block;margin-top:6px;font:400 12px/1.35 ui-monospace,Menlo,monospace;opacity:.8;word-break:break-word}
+.acc-row{width:100%;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:left}
+.acc-av{background-size:cover;background-position:center}
+.acc-av.has-img{background-color:transparent}
+.acc-txt{flex:1}
+.acc-chev{width:18px;height:18px;color:var(--muted);flex:0 0 auto}
+/* scheda profilo */
+.pf-top{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0 18px}
+.pf-av{position:relative;width:104px;height:104px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  font:600 42px var(--f);color:#fff;background:linear-gradient(160deg,#5AC8FA,#0A84FF);background-size:cover;background-position:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 24px rgba(0,0,0,.3);transition:transform .45s var(--spring)}
+.pf-av:active{transform:scale(.95);transition:transform .12s ease}
+.pf-av.has-img{background-color:transparent}
+.pf-cam{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--sheet);color:var(--accent);box-shadow:0 2px 8px rgba(0,0,0,.3);border:1px solid var(--line)}
+.pf-cam svg{width:18px;height:18px}
+.pf-actions{display:flex;gap:18px}
+.pf-del{color:var(--red)!important}
+.pf-del[hidden]{display:none}
+.pf-note{margin:8px 4px 0;font-size:13px;color:var(--muted)}
+.pf-actions .link{border:0;background:none;box-shadow:none;padding:6px 2px;color:var(--accent);font:500 16px var(--f);cursor:pointer}
+.pf-actions .link.pf-del{color:var(--red)}

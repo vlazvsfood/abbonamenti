@@ -28,3 +28,18 @@
 .chip i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:1px solid}
 .chip i svg{width:15px;height:15px}
 .banner{background:rgba(255,179,64,.12);color:var(--warn);border-radius:14px;padding:10px 12px;font-size:14px}
+
+/* servizi suggeriti (Home): pulsante a scomparsa */
+.quick{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r-group,26px);box-shadow:var(--glass-hi);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);overflow:hidden}
+.quick[hidden]{display:none}
+.quick-head{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;background:none;color:var(--ink);font:500 16px var(--f);cursor:pointer;text-align:left;transition:background-color .4s ease}
+.quick-head:active{background-color:var(--press,rgba(255,255,255,.08));transition:background-color 0s .06s}
+.quick-plus{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;flex:0 0 auto}
+.quick-plus svg{width:16px;height:16px}
+.quick-txt{flex:1}
+.quick-chev{width:18px;height:18px;color:var(--muted);transition:transform .4s cubic-bezier(.34,1.42,.64,1)}
+.quick.open .quick-chev{transform:rotate(90deg)}
+.quick-body{padding:0;overflow:hidden}
+.quick-body>.chips{padding:0 16px 16px}
+.quick-body[hidden]{display:none}
+.quick-sub{margin:0;padding:0 16px 12px;color:var(--muted);font-size:14px}

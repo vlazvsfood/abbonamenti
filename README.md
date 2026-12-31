@@ -27,7 +27,8 @@ I dati stanno nel database Supabase e anche sul telefono, così l'app si apre pu
 senza rete: le modifiche fatte offline partono appena torna la connessione.
 
 - Indirizzo del progetto e chiave pubblica sono in `js/config.js` (`SB_URL`, `SB_KEY`).
-- La tabella e le regole di sicurezza si creano una volta sola con `schema.sql`,
+- Nome e foto del profilo stanno nella tabella `profiles`.
+- Le tabelle e le regole di sicurezza si creano con `schema.sql` (si può rieseguire),
   da incollare in Supabase → SQL Editor → Run (il file non va caricato su GitHub).
 - La chiave **secret / service_role** non va mai messa nel codice.
 - **Impostazioni → Esporta in CSV** scarica una copia leggibile in Excel o Numbers.

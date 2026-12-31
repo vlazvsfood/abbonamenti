@@ -11,21 +11,18 @@ function renderSet(){
   const P=(id,v)=>$(id).setAttribute("aria-pressed",!!v), C=(id,v)=>$(id).setAttribute("aria-checked",!!v);
   P("lgIt",lang()==="it");P("lgEn",lang()==="en");
   P("dvM",(settings.defView||"m")==="m");P("dvY",(settings.defView||"m")==="y");
-  C("stOn",settings.stats);C("trOn",settings.trials);
-  C("chOn",settings.chart!==false);C("n30On",settings.next30);C("hiOn",settings.hist);
+  C("stOn",settings.stats);
+  C("chOn",settings.chart!==false);C("n30On",settings.next30);
 }
 function saveSet(){try{localStorage.setItem(LS_SET,JSON.stringify(settings));}catch(e){}}
 const setOpt=(k,v)=>{settings[k]=v;saveSet();renderSet();render();};
 $("dvM").onclick=()=>{setOpt("defView","m");totalMode="m";detMode="m";render();};
 $("dvY").onclick=()=>{setOpt("defView","y");totalMode="y";detMode="y";render();};
 $("stOn").onclick=()=>setOpt("stats",!settings.stats);
-$("trOn").onclick=()=>setOpt("trials",!settings.trials);
 $("chOn").onclick=()=>setOpt("chart",settings.chart===false);
 $("n30On").onclick=()=>setOpt("next30",!settings.next30);
-$("hiOn").onclick=()=>setOpt("hist",!settings.hist);
 
 function confirmAlert(title,msg,ok,cb){$("gaTitle").textContent=title;$("gaText").textContent=msg;$("gaYes").textContent=ok;
-  $("gaScrim").querySelector(".alert").classList.toggle("stack",ok.length>11);  // titoli lunghi: pulsanti uno sotto l'altro, come iOS
  $("gaScrim").classList.add("open");
   $("gaYes").onclick=()=>{$("gaScrim").classList.remove("open");setTimeout(cb,250);};}
 $("gaNo").onclick=()=>$("gaScrim").classList.remove("open");
@@ -34,7 +31,7 @@ document.querySelectorAll(".info").forEach(b=>b.onclick=e=>{e.stopPropagation();
 $("infoOk").onclick=()=>$("infoScrim").classList.remove("open");
 $("infoScrim").addEventListener("click",e=>{if(e.target===$("infoScrim"))$("infoScrim").classList.remove("open");});
 $("wipeBtn").onclick=()=>confirmAlert("Cancellare tutti i dati?","Verranno eliminati tutti gli abbonamenti, attivi e disattivati.","Cancella tutto",()=>
-  confirmAlert("Sei sicuro?","L'operazione non si può annullare. Se vuoi, prima esporta il CSV.","Sì, cancella tutto",async()=>{
+  confirmAlert("Sei sicuro?","L'operazione non si può annullare. Se vuoi, prima esporta il CSV.","Cancella tutto",async()=>{
     const ids=subs.map(x=>x.id); for(const id of ids) await remove(id); $("toolMsg").textContent="Tutti i dati sono stati cancellati.";}));
 $("csvBtn").onclick=async()=>{
   const q=v=>{v=String(v==null?"":v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}, n=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");

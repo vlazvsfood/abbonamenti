@@ -42,14 +42,14 @@ const overlayOpen=()=>!!document.querySelector(".scrim.open,.alert-scrim.open,.i
 (function(){const html=document.documentElement; let lockedY=null;
   function sync(){const open=overlayOpen();
     const sheet=$("edScrim").classList.contains("open");
-    if(sheet&&!html.classList.contains("sheet-open")){document.querySelector("main").style.transformOrigin="50% "+(window.scrollY+innerHeight*0.45)+"px";html.classList.add("sheet-open");}
+    if(sheet&&!html.classList.contains("sheet-open")){document.querySelector("main").style.transformOrigin="50% 45%";html.classList.add("sheet-open");}
     else if(!sheet) html.classList.remove("sheet-open");
-    if(open&&lockedY===null){lockedY=window.scrollY;html.classList.add("locked");}
+    if(open&&lockedY===null){lockedY=pageY();html.classList.add("locked");}
     else if(!open&&lockedY!==null){
       const ae=document.activeElement; if(ae&&ae!==document.body&&ae.blur) ae.blur();   // chiude la tastiera
       html.classList.remove("locked"); const y=lockedY; lockedY=null;
       document.querySelectorAll(".sheet").forEach(s=>{s.classList.remove("dragging");if(!s.classList.contains("snapback"))s.style.transform="";});
-      requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);});
+      requestAnimationFrame(()=>{if(Math.abs(pageY()-y)>1)pageTo(y);});
     }}
   const mo=new MutationObserver(sync); document.querySelectorAll(".scrim,.alert-scrim,.info-scrim").forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}));
   // con una scheda aperta si scorre solo dentro la scheda, mai la pagina sotto
@@ -57,11 +57,34 @@ const overlayOpen=()=>!!document.querySelector(".scrim.open,.alert-scrim.open,.i
     const sc=e.target.closest&&e.target.closest(".sheet,textarea"); if(sc&&sc.scrollHeight>sc.clientHeight+1)return; e.preventDefault();},{passive:false});
 })();
 
+/* le schede si adattano alla parte di schermo visibile: con la tastiera aperta restano sopra di essa,
+   senza uscire in alto o in basso (come nelle app Apple) */
+(function(){const vv=window.visualViewport; if(!vv) return;
+  let raf=0;
+  const fit=()=>{raf=0; document.documentElement.style.setProperty("--vvh",vv.height+"px");
+    document.querySelectorAll(".scrim").forEach(s=>{
+      if(s.classList.contains("open")){s.style.top=vv.offsetTop+"px";s.style.height=vv.height+"px";s.style.bottom="auto";}
+      else if(s.style.height){s.style.top="";s.style.height="";s.style.bottom="";}
+    });};
+  const req=()=>{if(!raf)raf=requestAnimationFrame(fit);};
+  vv.addEventListener("resize",req); vv.addEventListener("scroll",req);
+  const mo=new MutationObserver(req); document.querySelectorAll(".scrim").forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}));
+  fit();
+})();
+
+/* "Altri dettagli": aprendolo, la scheda scorre per mostrarlo, senza uscire dallo schermo */
+(function(){const d=$("moreBox"); if(!d) return;
+  d.addEventListener("toggle",()=>{if(!d.open) return; const sh=d.closest(".sheet"); if(!sh) return;
+    const bar=sh.querySelector(".sheet-bar"), top=d.offsetTop-(bar?bar.offsetHeight:0)-8;
+    setTimeout(()=>{try{sh.scrollTo({top:Math.max(0,top),behavior:reduce?"auto":"smooth"});}catch(e){sh.scrollTop=top;}},40);});
+})();
+
 /* chiude la cosa aperta più in alto: con Esc sul computer e con il tasto Indietro su Android */
 function closeTop(){
   const open=id=>$(id).classList.contains("open");
   if(open("infoScrim")){$("infoScrim").classList.remove("open");return true;}
   if(open("gaScrim")){$("gaScrim").classList.remove("open");return true;}
+  if(open("pfScrim")){$("pfScrim").classList.remove("open");return true;}
   if(open("cfScrim")){$("cfScrim").classList.remove("open");return true;}
   if(open("edScrim")){closeForm();return true;}
   if($("srchWrap").classList.contains("open")){closeSearch();return true;}

@@ -81,7 +81,9 @@ function setCloudState(s){cloudState=s;const el=$("accSync");if(!el)return;
 function renderAccount(){
   const has=!!cloudUser; $("accGroup").hidden=!has; $("accLabel").hidden=!has;
   if(!has) return;
-  const em=cloudUser.email||""; $("accEmail").textContent=em; $("accAv").textContent=(em[0]||"?").toUpperCase();
+  const em=cloudUser.email||"", pf=(store&&store.profile)||{};
+  $("accEmail").textContent=pf.name||em;            // il nome, se c'è, prende il posto dell'email
+  paintAvatar($("accAv"),pf.avatar,pf.name||em);
   setCloudState(cloudState);
 }
 
@@ -127,6 +129,7 @@ function authErr(e){
   if(/rate limit|security purposes|over_email_send_rate_limit|too many/i.test(s)) return "Troppi tentativi: riprova tra qualche minuto.";
   if(/invalid.*email|email_address_invalid|validate email/i.test(s)) return "Questa email non sembra valida.";
   if(/error sending|confirmation email|not authorized|smtp/i.test(s)) return "Non riesco a mandare l'email di conferma. In Supabase spegni “Confirm email” (Authentication → Sign In / Providers → Email).";
+  if(/email.*(signups|logins|provider).*disabled|email_provider_disabled|provider is not enabled/i.test(s)) return "In Supabase è spento l'accesso con email: riattiva il provider “Email” (lascia spenta solo “Confirm email”).";
   if(/signups? not allowed|signup_disabled|signups are disabled/i.test(s)) return "Le registrazioni sono chiuse. In Supabase attiva “Allow new users to sign up”.";
   if(/invalid api key|no api key|apikey/i.test(s)) return "La chiave del progetto non è valida: controlla SB_KEY in js/config.js.";
   if(/database error/i.test(s)) return "Il database ha rifiutato la registrazione: controlla di aver eseguito schema.sql.";
@@ -197,4 +200,44 @@ $("delAccBtn").onclick=()=>{
     try{localStorage.removeItem(SB_TOKEN_KEY);if(uid)localStorage.removeItem(storeKey(uid));}catch(e){}
     leaveApp(); authMsg("Account eliminato.",true);
   });
+};
+
+/* ---------- profilo: nome e foto ---------- */
+function paintAvatar(el,img,label){
+  el.style.backgroundImage=img?'url("'+img+'")':""; el.classList.toggle("has-img",!!img);
+  const t=el.querySelector("#pfInit")||el; if(t===el) el.textContent=img?"":(String(label||"?").trim()[0]||"?").toUpperCase();
+  else t.textContent=img?"":(String(label||"?").trim()[0]||"?").toUpperCase();
+}
+let pfDraft=null;
+function openProfile(){
+  if(!cloudUser||!store) return;
+  const pf=store.profile; pfDraft={name:pf.name,avatar:pf.avatar};
+  $("pfName").value=pf.name; $("pfEmail").textContent=cloudUser.email||""; $("pfErr").textContent="";
+  paintAvatar($("pfAv"),pfDraft.avatar,pfDraft.name||cloudUser.email); $("pfRemove").hidden=!pfDraft.avatar;
+  $("pfScrim").classList.add("open");
+}
+function closeProfile(){$("pfScrim").classList.remove("open");pfDraft=null;}
+// riduce la foto a un quadrato di 192 px (pochi KB), ritagliando il centro
+function shrinkPhoto(file){return new Promise((ok,ko)=>{
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{const S=192,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
+    const m=Math.min(im.naturalWidth,im.naturalHeight),sx=(im.naturalWidth-m)/2,sy=(im.naturalHeight-m)/2;
+    x.imageSmoothingQuality="high"; x.drawImage(im,sx,sy,m,m,0,0,S,S); URL.revokeObjectURL(url);
+    ok(c.toDataURL("image/jpeg",.82));};
+  im.onerror=()=>{URL.revokeObjectURL(url);ko(new Error("img"));}; im.src=url;});}
+$("accEdit").onclick=openProfile;
+$("pfCancel").onclick=closeProfile;
+$("pfScrim").addEventListener("click",e=>{if(e.target===$("pfScrim"))closeProfile();});
+$("pfAv").onclick=$("pfPhoto").onclick=()=>$("pfFile").click();
+$("pfFile").onchange=async()=>{const f=$("pfFile").files&&$("pfFile").files[0]; $("pfFile").value=""; if(!f||!pfDraft) return;
+  try{pfDraft.avatar=await shrinkPhoto(f);paintAvatar($("pfAv"),pfDraft.avatar,"");$("pfRemove").hidden=false;$("pfErr").textContent="";}
+  catch(e){$("pfErr").textContent="Questa immagine non si può usare: prova con un'altra foto.";}};
+$("pfRemove").onclick=()=>{if(!pfDraft)return;pfDraft.avatar="";paintAvatar($("pfAv"),"",$("pfName").value||cloudUser.email);$("pfRemove").hidden=true;};
+$("pfName").addEventListener("input",()=>{if(pfDraft&&!pfDraft.avatar)paintAvatar($("pfAv"),"",$("pfName").value||cloudUser.email);});
+$("pfSave").onclick=async()=>{
+  if(!pfDraft||!store) return;
+  store.profile={name:$("pfName").value.trim().slice(0,40),avatar:pfDraft.avatar,updated:Date.now(),dirty:true};
+  storeSave(); renderAccount(); closeProfile(); toast("Profilo aggiornato");
+  await syncProfile();
+  if(profileMissing) toast("Per salvare nome e foto nell'account riesegui schema.sql in Supabase");
 };
