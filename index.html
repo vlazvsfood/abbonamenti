@@ -123,22 +123,8 @@
         <span class="seg" role="group" aria-label="Lingua"><button type="button" id="lgIt">Italiano</button><button type="button" id="lgEn">English</button></span></div>
     </div>
 
-    <div class="glabel">Visualizzazione</div>
-    <div class="group">
-      <div class="row"><span>Totali predefiniti</span>
-        <span class="seg" role="group" aria-label="Totali predefiniti"><button type="button" id="dvM">Mensile</button><button type="button" id="dvY">Annuale</button></span></div>
-    </div>
-
-    <div class="glabel">Funzioni</div>
-    <div class="group">
-      <div class="row"><span>Statistiche per categoria</span><button type="button" class="tg" role="switch" id="stOn" aria-label="Statistiche per categoria"></button></div>
-      <div class="row"><span>Grafico spesa annua</span><button type="button" class="tg" role="switch" id="chOn" aria-label="Grafico spesa annua"></button></div>
-      <div class="row"><span>Prossimi 30 giorni</span><button type="button" class="tg" role="switch" id="n30On" aria-label="Prossimi 30 giorni"></button></div>
-    </div>
-
     <div class="glabel">Dati</div>
     <div class="group">
-      <div class="row"><span>Esporta in CSV</span><button class="link" type="button" id="csvBtn">Esporta</button></div>
       <div class="row"><span style="color:var(--red)">Cancella tutti i dati</span><button class="link" style="color:var(--red)" type="button" id="wipeBtn">Cancella</button></div>
     </div>
     <p class="note" id="toolMsg" aria-live="polite"></p>
@@ -195,6 +181,16 @@
     <p class="pf-note" id="pfEmail"></p>
     <div class="err" id="pfErr" aria-live="polite"></div>
   </div>
+</div>
+
+<!-- RITAGLIO DELLA FOTO: sposta col dito, allarga con due dita (o con la barra) -->
+<div class="crop" id="crop" hidden role="dialog" aria-modal="true" aria-label="Sposta e ridimensiona">
+  <p class="crop-hint">Sposta e ridimensiona</p>
+  <div class="crop-stage" id="cropStage"><img id="cropImg" alt="" draggable="false"><div class="crop-mask" aria-hidden="true"></div></div>
+  <div class="crop-zoom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>
+    <input type="range" id="cropZoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div>
+  <div class="crop-bar"><button type="button" class="crop-btn" id="cropCancel">Annulla</button><button type="button" class="crop-btn strong" id="cropOk">Scegli</button></div>
 </div>
 
 <div class="scrim" id="edScrim" role="dialog" aria-modal="true" aria-labelledby="pvName">

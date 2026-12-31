@@ -18,7 +18,9 @@ function glass(el,c,big){
   el.style.color=lightC?"#1C1C1E":"#FFFFFF";el.style.borderColor=c==="#F2F2F7"?"rgba(0,0,0,.12)":"rgba(0,0,0,.04)";
   el.style.background="linear-gradient(160deg,rgba(255,255,255,.30),rgba(255,255,255,0) 60%),"+c;el.style.boxShadow="0 2px "+(big?12:8)+"px "+rgba(c==="#F2F2F7"?"#8E8E93":c,.32);
 }
-const PRESETS=[["Sky","tv","#0A84FF","TV e film"],["DAZN","soccer","#FFD60A","Sport"],["Spotify","music","#30D158","Musica"],["Amazon Prime","cube","#40C8E0","Shopping"],["Netflix","film","#FF453A","TV e film"],["Disney+","play","#5E5CE6","TV e film"],["NOW","tv","#63E6BE","TV e film"],["YouTube Premium","play","#FF453A","TV e film"],["iCloud+","cloud","#0A84FF","Cloud"]];
+// colore di ogni categoria (statistiche nel Dettaglio)
+const CAT_COLOR={"TV e film":"#FF453A","Sport":"#FFD60A","Musica":"#30D158","Shopping":"#40C8E0","Cloud":"#0A84FF","Giochi":"#BF5AF2","Lavoro":"#FF9F0A","Altro":"#8E8E93"};
+const PRESETS=[["Sky","tv","#0A84FF","TV e film"],["DAZN","soccer","#FFD60A","Sport"],["Spotify","music","#30D158","Musica"],["Amazon Prime","cube","#40C8E0","Shopping"],["Netflix","film","#FF453A","TV e film"],["Disney+","play","#5E5CE6","TV e film"],["NOW","tv","#63E6BE","TV e film"],["YouTube Premium","play","#FF453A","TV e film"],["Apple TV","tv","#8E8E93","TV e film"],["HBO Max","film","#BF5AF2","TV e film"],["Paramount+","play","#40C8E0","TV e film"],["PlayStation Plus","game","#FF9F0A","Giochi"]];
 const CYCLE={m:{l:"mese",mo:1},b:{l:"2 mesi",mo:2},q:{l:"3 mesi",mo:3},s:{l:"6 mesi",mo:6},y:{l:"anno",mo:12},w:{l:"settimana",d:7}};
 // scorrimento della pagina
 const pageY=()=>window.scrollY||document.documentElement.scrollTop||0;

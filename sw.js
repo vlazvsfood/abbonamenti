@@ -3,7 +3,7 @@
    Service worker: salva i file dell'app sul telefono, così si apre anche offline.
    Quando modifichi un file dell'app, aumenta VERSION per far scaricare la nuova versione.
    ========================================================================== */
-const VERSION="v13";
+const VERSION="v14";
 const CACHE="abbonamenti-"+VERSION;
 const FILES=["./", "index.html", "manifest.webmanifest", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "css/base.css", "css/lists.css", "css/tabbar.css", "css/calendar.css", "css/settings.css", "css/sheets.css", "css/ios.css", "css/auth.css", "js/icons.js", "js/config.js", "js/state.js", "js/i18n.js", "js/theme.js", "js/dates.js", "js/ui.js", "js/detail.js", "js/render.js", "js/medusa.js", "js/seabed.js", "js/loop.js", "js/calendar.js", "js/settings.js", "js/tabs.js", "js/storage.js", "js/auth.js", "js/editor.js", "js/main.js"];
 

@@ -72,7 +72,11 @@ function renderNext30(){
 }
 // pulsanti dei servizi suggeriti (Netflix, Spotify…)
 function fillChips(c){c.replaceChildren();
-  PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<i class="ms"></i><span></span>';
+  // "Nuovo": abbonamento vuoto, come il + in alto a destra
+  const nb=document.createElement("button");nb.type="button";nb.className="chip chip-new";
+  nb.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></i><span>Nuovo</span>';
+  nb.onclick=()=>openForm(); c.appendChild(nb);
+  PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<i></i><span></span>';
     b.querySelector("i").innerHTML=svgIco(p[1]);glass(b.querySelector("i"),p[2]);b.querySelector("span").textContent=p[0];
     b.onclick=()=>openForm({name:p[0],icon:p[1],color:p[2],cat:p[3]});c.appendChild(b);});}
 function render(){

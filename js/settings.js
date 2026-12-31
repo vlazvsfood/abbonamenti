@@ -10,17 +10,9 @@
 function renderSet(){
   const P=(id,v)=>$(id).setAttribute("aria-pressed",!!v), C=(id,v)=>$(id).setAttribute("aria-checked",!!v);
   P("lgIt",lang()==="it");P("lgEn",lang()==="en");
-  P("dvM",(settings.defView||"m")==="m");P("dvY",(settings.defView||"m")==="y");
-  C("stOn",settings.stats);
-  C("chOn",settings.chart!==false);C("n30On",settings.next30);
 }
 function saveSet(){try{localStorage.setItem(LS_SET,JSON.stringify(settings));}catch(e){}}
 const setOpt=(k,v)=>{settings[k]=v;saveSet();renderSet();render();};
-$("dvM").onclick=()=>{setOpt("defView","m");totalMode="m";detMode="m";render();};
-$("dvY").onclick=()=>{setOpt("defView","y");totalMode="y";detMode="y";render();};
-$("stOn").onclick=()=>setOpt("stats",!settings.stats);
-$("chOn").onclick=()=>setOpt("chart",settings.chart===false);
-$("n30On").onclick=()=>setOpt("next30",!settings.next30);
 
 function confirmAlert(title,msg,ok,cb){$("gaTitle").textContent=title;$("gaText").textContent=msg;$("gaYes").textContent=ok;
  $("gaScrim").classList.add("open");
@@ -31,23 +23,8 @@ document.querySelectorAll(".info").forEach(b=>b.onclick=e=>{e.stopPropagation();
 $("infoOk").onclick=()=>$("infoScrim").classList.remove("open");
 $("infoScrim").addEventListener("click",e=>{if(e.target===$("infoScrim"))$("infoScrim").classList.remove("open");});
 $("wipeBtn").onclick=()=>confirmAlert("Cancellare tutti i dati?","Verranno eliminati tutti gli abbonamenti, attivi e disattivati.","Cancella tutto",()=>
-  confirmAlert("Sei sicuro?","L'operazione non si può annullare. Se vuoi, prima esporta il CSV.","Cancella tutto",async()=>{
+  confirmAlert("Sei sicuro?","L'operazione non si può annullare.","Cancella tutto",async()=>{
     const ids=subs.map(x=>x.id); for(const id of ids) await remove(id); $("toolMsg").textContent="Tutti i dati sono stati cancellati.";}));
-$("csvBtn").onclick=async()=>{
-  const q=v=>{v=String(v==null?"":v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}, n=v=>(Math.round(v*100)/100).toFixed(2).replace(".",",");
-  const rows=[["Nome","Prezzo","Cadenza","Prossimo rinnovo","Categoria","Pagamento","Attivo","Costo mensile","Costo annuo","Fine prova"]];
-  subs.forEach(x=>{const nr=nextRenewal(x);rows.push([x.name,n(Number(x.price)||0)+(x.cur&&x.cur!=="EUR"?" "+x.cur:""),CAD[x.cycle||"m"],nr?iso(nr):"",x.cat||"",x.pay||"",x.active?"Sì":"No",n(monthly(x)),n(annual(x)),x.trialEnd||""]);});
-  const csv="﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n");
-  try{
-    const dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;
-    if(dl){await dl.save({filename:"abbonamenti.csv",data:csv});$("toolMsg").textContent="File CSV pronto.";return;}
-    // fuori da Claude: su iPhone apre il foglio di condivisione (Salva su File, Mail…), altrove scarica il file
-    const file=new File([csv],"abbonamenti.csv",{type:"text/csv"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Abbonamenti"});$("toolMsg").textContent="File CSV pronto.";return;}
-    const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download="abbonamenti.csv";document.body.appendChild(a);a.click();
-    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);$("toolMsg").textContent="File CSV pronto.";}
-  catch(e){$("toolMsg").textContent=(e&&(e.code==="declined"||e.name==="AbortError"))?"Esportazione annullata.":"Esportazione non riuscita: riprova.";}
-};
 $("lgIt").onclick=()=>{setOpt("lang","it");applyLang();};
 $("lgEn").onclick=()=>{setOpt("lang","en");applyLang();};
 $("thAuto").onclick=()=>setTheme("auto");$("thLight").onclick=()=>setTheme("light");$("thDark").onclick=()=>setTheme("dark");

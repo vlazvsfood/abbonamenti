@@ -12,3 +12,5 @@ let settings={weekStart:1}; try{Object.assign(settings,JSON.parse(localStorage.g
 settings.weekStart=1;
 // funzioni tolte: restano spente anche per chi le aveva attivate
 ["lowMotion","privacy","budgetOn","shared","cancel","fx","trials","hist"].forEach(k=>delete settings[k]);
+// sempre attive: statistiche per categoria, grafico della spesa, prossimi 30 giorni
+settings.stats=true; settings.chart=true; settings.next30=true;

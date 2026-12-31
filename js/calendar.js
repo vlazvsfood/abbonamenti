@@ -58,7 +58,9 @@ function renderCal(){
     b.querySelector(".ev-sub").textContent=(calSel?"Rinnovo":d.toLocaleDateString(LOC(),{weekday:"short",day:"numeric"}))+" · "+(n<0?"pagato":n===0?"oggi":CAD[s.cycle||"m"].toLowerCase());
     b.querySelector(".ev-price").textContent=eur(eurPrice(s));
     if(isTrial){b.querySelector(".ev-sub").textContent="Fine prova gratuita";b.querySelector(".ev-sub").classList.add("trial");b.querySelector(".ev-bar").style.background="#BF5AF2";b.querySelector(".ev-price").textContent="";}
-    b.onclick=()=>openForm(s); return b;}));
+    // come in Home: scorri a destra per attivare/disattivare, a sinistra per eliminare
+    b.addEventListener("click",()=>{if(b.dataset.swiped){delete b.dataset.swiped;return;}openForm(s);});
+    return isTrial?b:swipeWrap(b,s);}));
 }
 function shiftMonth(d){
   const G=$("calGrid");

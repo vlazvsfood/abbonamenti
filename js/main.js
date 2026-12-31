@@ -101,6 +101,7 @@ function closeTop(){
   const open=id=>$(id).classList.contains("open");
   if(open("infoScrim")){$("infoScrim").classList.remove("open");return true;}
   if(open("gaScrim")){$("gaScrim").classList.remove("open");return true;}
+  if(!$("crop").hidden){closeCrop();return true;}
   if(open("pfScrim")){$("pfScrim").classList.remove("open");return true;}
   if(open("cfScrim")){$("cfScrim").classList.remove("open");return true;}
   if(open("edScrim")){closeForm();return true;}

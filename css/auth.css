@@ -86,3 +86,24 @@ html.auth-on main,html.auth-on .tabbar{visibility:hidden}
 .pf-note{margin:8px 4px 0;font-size:13px;color:var(--muted)}
 .pf-actions .link{border:0;background:none;box-shadow:none;padding:6px 2px;color:var(--accent);font:500 16px var(--f);cursor:pointer}
 .pf-actions .link.pf-del{color:var(--red)}
+
+/* ritaglio della foto (nero pieno, cerchio al centro, come in iOS) */
+.crop{position:fixed;inset:0;z-index:60;background:#000;display:flex;flex-direction:column;opacity:0;transition:opacity .25s ease;
+  padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 12px)}
+.crop[hidden]{display:none}
+.crop.on{opacity:1}
+.crop-hint{margin:6px 0 0;text-align:center;color:#fff;font:600 17px var(--f)}
+.crop-stage{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab}
+.crop-stage:active{cursor:grabbing}
+#cropImg{position:absolute;left:50%;top:50%;max-width:none;transform-origin:50% 50%;user-select:none;-webkit-user-select:none;pointer-events:none}
+/* fuori dal cerchio tutto si scurisce */
+.crop-mask{position:absolute;left:50%;top:50%;width:260px;height:260px;transform:translate(-50%,-50%);border-radius:50%;
+  box-shadow:0 0 0 200vmax rgba(0,0,0,.62);outline:1.5px solid rgba(255,255,255,.75);pointer-events:none}
+.crop-zoom{display:flex;align-items:center;gap:12px;padding:12px 28px 4px;color:rgba(255,255,255,.7)}
+.crop-zoom svg{width:18px;height:18px;flex:0 0 auto}
+.crop-zoom svg:last-child{width:24px;height:24px}
+.crop-zoom input{flex:1;accent-color:#fff}
+.crop-bar{display:flex;justify-content:space-between;padding:10px 22px 4px}
+.crop-btn{border:0;background:none;color:#fff;font:400 17px var(--f);padding:10px 6px;cursor:pointer;transition:opacity .25s}
+.crop-btn:active{opacity:.4;transition:none}
+.crop-btn.strong{font-weight:600;color:#FFD60A}

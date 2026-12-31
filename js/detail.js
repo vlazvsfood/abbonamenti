@@ -55,7 +55,9 @@ function renderDet(){
   if(settings.stats&&act.length){const by={};act.forEach(x=>{const c=x.cat||"Altro";by[c]=(by[c]||0)+monthly(x);});
     const tot=tm||1, f=detMode==="m"?1:12;
     $("statRows").replaceChildren(...Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>{const r=document.createElement("div");r.className="st-row";
-      r.innerHTML='<span><span class="cn"></span><span class="pc"></span></span><span class="num cv"></span><div class="bar"><span></span></div>';
+      r.innerHTML='<span class="st-dot"></span><span class="cn"></span><span class="pc"></span><span class="num cv"></span><div class="bar"><span></span></div>';
+      const col=CAT_COLOR[c]||"#8E8E93";
+      r.querySelector(".st-dot").style.background=col; r.querySelector(".bar span").style.background=col;
       r.querySelector(".cn").textContent=c;r.querySelector(".pc").textContent=Math.round(v/tot*100)+"%";r.querySelector(".cv").textContent=eur(v*f);
       r.querySelector(".bar span").style.width=(v/tot*100).toFixed(1)+"%";return r;}));}
 }
