@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/i18n.js
+   Medusa Tracker · js/i18n.js
    Lingua italiano/inglese: dizionario e traduzione automatica dei testi
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
@@ -51,6 +51,7 @@ const EN={
 "Copia negli appunti tutti i tuoi abbonamenti sotto forma di testo: nome, prezzo, date, icona e colore. Incollalo in una nota per avere una copia di sicurezza, oppure usalo per spostare i dati su un altro telefono o browser.":"Copies all your subscriptions to the clipboard as text: name, price, dates, icon and color. Paste it into a note to keep a safe copy, or use it to move your data to another phone or browser.",
 "Incolla il testo copiato con Copia backup e gli abbonamenti tornano nell'app. Serve per recuperare i dati cancellati per sbaglio o per spostarli da un altro telefono o browser.":"Paste the text you copied with Copy backup and your subscriptions come back into the app. Use it to recover data deleted by mistake, or to move it from another phone or browser.","Prova gratuita":"Free trial","Disattivati ":"Inactive"
 };
+// Frasi con numeri o nomi dentro (es. "Tra 5 giorni"): regola → traduzione.
 const EN_RX=[
 [/^Tra (\d+) giorni$/,"In $1 days"],[/^tra (\d+) giorni$/,"in $1 days"],[/^(\d+)g$/,"$1d"],
 [/^(\d+) abbonamenti attivi$/,"$1 active subscriptions"],[/^1 abbonamento attivo$/,"1 active subscription"],
@@ -63,6 +64,7 @@ const EN_RX=[
 [/^(.+) all'anno$/,"$1 per year"],[/^Dati: (.+)\.$/,m=>m],[/^Speso nel (\d+)$/,"Spent in $1"],
 [/^(Attiva|Disattiva) (.+)$/,(m,a,b)=>(a==="Attiva"?"Resume ":"Pause ")+b],[/^Info su (.+)$/,(m,a)=>"About "+(EN[a]||a)],[/^Info sulla medusa$/,"About the jellyfish"],[/^“(.+)” eliminato$/,"“$1” deleted"],[/^(\d+) ancora da pagare \((.+)\)$/,"$1 still to pay ($2)"],[/^1 ancora da pagare \((.+)\)$/,"1 still to pay ($1)"],[/^(.+) \/ (mese|anno|settimana|2 mesi|3 mesi|6 mesi)$/,(m,a,b)=>a+" / "+({"mese":"month","anno":"year","settimana":"week","2 mesi":"2 months","3 mesi":"3 months","6 mesi":"6 months"})[b]],[/^(\d+) attive$/,"$1 on"],[/^(\d+) g$/,"$1 d"],[/^30\+ g$/,"30+ d"],[/^Icona (.+)$/,"Icon $1"],[/^Colore (.+)$/,"Color $1"]
 ];
+// Frasi della nota sui dati in fondo alle Impostazioni.
 const EN_DATA={"Dati: sincronizzati con il tuo account claude.":"Data: synced with your Claude account.","Dati: salvati su questo dispositivo.":"Data: saved on this device."};
 /* testi dell'account */
 Object.assign(EN,{"Accedi per ritrovare i tuoi abbonamenti su ogni dispositivo.":"Sign in to find your subscriptions on every device.","Accedi":"Sign in",
@@ -92,13 +94,19 @@ EN_RX.push([/^Ti abbiamo mandato un'email a (.+)\. Apri il link per confermare l
  [/^Su questo dispositivo ci sono (\d+) abbonamenti salvati prima dell'accesso\. Vuoi aggiungerli al tuo account\?$/,"This device has $1 subscriptions saved before signing in. Add them to your account?"],
  [/^(\d+) abbonamenti aggiunti$/,"$1 subscriptions added"]);
 EN_DATA["Dati: sincronizzati con il tuo account."]="Data: synced with your account.";
+// Lingua scelta: "it" o "en".
 function lang(){return settings.lang==="en"?"en":"it";}
+// Codice regionale per date e importi (it-IT o en-GB).
 function LOC(){return lang()==="en"?"en-GB":"it-IT";}
+// Traduce un pezzo di testo (frase esatta o regola con numeri).
 function trSeg(t){const k=t.trim(); if(!k) return t; let r=EN[k]||EN_DATA[k];
   if(r==null) for(const [rx,s] of EN_RX){ if(rx.test(k)){ r=typeof s==="function"?k.replace(rx,s):k.replace(rx,s); break; } }
   return r==null?t:t.replace(k,r);}
+// Traduce un testo, anche se è fatto di più parti separate da " · ".
 function trText(t){return t.indexOf(" · ")>=0?t.split(" · ").map(trSeg).join(" · "):trSeg(t);}
+// Attributi tradotti oltre al testo (etichette per accessibilità, segnaposto…).
 const TR_ATTR=["aria-label","placeholder"];
+// Traduce un elemento e tutto quello che contiene, ricordando il testo italiano originale.
 function trNode(n){
   if(n.nodeType===3){
     const p=n.parentNode; if(!p||p.nodeName==="SCRIPT"||p.nodeName==="STYLE"||(p.classList&&p.classList.contains("ms"))) return;
@@ -114,7 +122,9 @@ function trNode(n){
     for(const c of n.childNodes) trNode(c);
   }
 }
+// true mentre la traduzione è in corso (evita di tradurre due volte).
 let trBusy=false;
+// Applica la lingua scelta a tutta la pagina.
 function applyLang(){trBusy=true;trNode(document.body);document.documentElement.lang=lang();document.title="Medusa Tracker";trBusy=false;}
 new MutationObserver(ms=>{ if(trBusy) return; trBusy=true;
   for(const m of ms){ if(m.type==="characterData") trNode(m.target); else if(m.type==="attributes") trNode(m.target); else m.addedNodes.forEach(trNode); }

@@ -1,4 +1,14 @@
 <!DOCTYPE html>
+<!-- ==========================================================================
+     Medusa Tracker · index.html
+     La pagina contiene:
+       1. le 4 pagine dentro <main>: Home, Dettaglio, Calendario, Impostazioni
+       2. la schermata di accesso (account) e la barra in basso
+       3. le schede che salgono dal basso: Profilo, ritaglio foto, Aggiungi/Modifica
+       4. avvisi di conferma, popup "i", avviso in basso
+       5. gli script, in un ordine preciso (vedi README.md)
+     I testi sono in italiano: la traduzione inglese la fa js/i18n.js.
+     ========================================================================== -->
 <html lang="it" class="fp">
 <head>
 <meta charset="utf-8">
@@ -27,7 +37,7 @@
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <main>
-  <!-- PIANETA -->
+  <!-- HOME: medusa, elenco degli abbonamenti attivi, servizi suggeriti, disattivati -->
   <section class="view" id="v-planet" aria-label="Home">
     <div class="topbar">
       <button class="round" id="modeBtn" type="button" aria-label="Passa alla modalità giorno"><span class="ms" id="modeIco">light_mode</span></button>
@@ -166,7 +176,6 @@
   <button class="tab" role="tab" aria-selected="false" aria-label="Impostazioni" data-v="v-set" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M13.93 13.84 L14.08 14.75 L15.60 15.12 L15.44 16.67 L13.88 16.73 L13.55 17.59 L13.09 18.38 L14.01 19.64 L12.90 20.72 L11.66 19.77 L10.86 20.21 L9.99 20.52 L9.89 22.08 L8.34 22.20 L8.01 20.67 L7.11 20.49 L6.25 20.17 L5.17 21.30 L3.91 20.39 L4.63 19.01 L4.05 18.30 L3.60 17.50 L2.05 17.67 L1.67 16.16 L3.11 15.57 L3.13 14.65 L3.30 13.75 L2.00 12.88 L2.67 11.48 L4.16 11.96 L4.76 11.26 L5.47 10.68 L5.03 9.18 L6.45 8.54 L7.28 9.86 L8.19 9.72 L9.11 9.72 L9.74 8.29 L11.24 8.71 L11.02 10.26 L11.81 10.74 L12.51 11.33 L13.91 10.64 L14.79 11.93 L13.63 12.98Z"/><circle cx="8.6" cy="15.2" r="2.2"/><path d="M20.46 6.38 L20.49 7.13 L21.54 7.62 L21.16 8.87 L20.01 8.68 L19.56 9.28 L19.00 9.77 L19.27 10.90 L18.05 11.38 L17.49 10.37 L16.74 10.39 L16.00 10.25 L15.29 11.17 L14.15 10.51 L14.59 9.44 L14.11 8.87 L13.75 8.21 L12.59 8.22 L12.40 6.93 L13.51 6.60 L13.66 5.87 L13.95 5.18 L13.22 4.28 L14.11 3.32 L15.06 3.99 L15.72 3.64 L16.45 3.44 L16.69 2.31 L18.00 2.41 L18.07 3.57 L18.75 3.87 L19.36 4.31 L20.39 3.80 L21.13 4.88 L20.27 5.65Z"/><circle cx="17.0" cy="6.9" r="1.35"/></svg><span>Impostazioni</span></button>
 </nav>
 
-<!-- EDITOR -->
 <!-- PROFILO: nome e foto -->
 <div class="scrim" id="pfScrim" role="dialog" aria-modal="true" aria-labelledby="pfTitle">
   <div class="sheet pf-sheet">
@@ -193,6 +202,7 @@
   <div class="crop-bar"><button type="button" class="crop-btn" id="cropCancel">Annulla</button><button type="button" class="crop-btn strong" id="cropOk">Scegli</button></div>
 </div>
 
+<!-- SCHEDA AGGIUNGI / MODIFICA ABBONAMENTO -->
 <div class="scrim" id="edScrim" role="dialog" aria-modal="true" aria-labelledby="pvName">
   <form class="sheet" id="form" novalidate>
     <div class="grab"></div>

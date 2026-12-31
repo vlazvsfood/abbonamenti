@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/medusa.js
+   Medusa Tracker · js/medusa.js
    La medusa vista dall'alto: corpo, tentacoli (lunghezza = giorni, spessore = costo), scheda rapida
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
@@ -10,8 +10,11 @@
 // corpo: cresce col numero di abbonamenti attivi
 // tentacolo: uno per abbonamento; lunghezza = giorni al rinnovo (1..30+), spessore = spesa annua
 let orbData=[];
+// Ordine casuale dei tentacoli, scelto a ogni apertura (così la medusa cambia aspetto).
 const SHUF={};
+// Lunghezza del tentacolo: più il rinnovo è vicino, più è corto (da oggi a 30+ giorni).
 function tipRadius(d,R){const c=Math.max(1,Math.min(30,d)),rMin=Math.max(R*0.48,TIP*1.4),rMax=W/2-TIP*0.62-4;return rMin+(rMax-rMin)*(c-1)/29;}
+// Crea le icone in punta ai tentacoli (una per abbonamento attivo).
 function buildOrbs(){
   hideQuick(); const box=$("orbs"); box.replaceChildren();
   const prevLen={}; orbData.forEach(o=>prevLen[o.id]=o.len);
@@ -30,7 +33,9 @@ function buildOrbs(){
   });
   layoutOrbs();
 }
+// Dimensioni correnti della zona medusa.
 let W=0,cx=0,cy=0,dpr=1,TIP=32,bodyR=0,bodyT=0;
+// Mostra il riepilogo dell'abbonamento toccato sulla medusa.
 function showQuick(s,d,el){
   const q=$("qcard"), nd=nextRenewal(s); document.querySelectorAll(".orb.on").forEach(o=>o.classList.remove("on")); el.classList.add("on");
   q.innerHTML='<div class="qc-h"></div><div class="qc-r"><span>Prossimo rinnovo</span><b></b></div><div class="qc-r"><span>Prezzo</span><b class="num"></b></div><div class="qc-r"><span>All&#39;anno</span><b class="num"></b></div><button type="button" class="qc-edit">Modifica</button>';
@@ -42,28 +47,34 @@ function showQuick(s,d,el){
   // agganciata sotto la medusa: non copre mai i tentacoli
   q.style.left=Math.max(4,(wr.width-qw)/2)+"px"; q.style.top=(wr.height-6)+"px";
 }
+// Nasconde il riepilogo della medusa.
 function hideQuick(){const q=$("qcard"); if(q) q.hidden=true; document.querySelectorAll(".orb.on").forEach(o=>o.classList.remove("on"));}
 document.addEventListener("pointerdown",e=>{if(!e.target.closest("#orbitWrap"))hideQuick();},true);
 let bx=0,by=0,vx=0,vy=0,dragging=false,wasDrag=false,dragX0=0,dragY0=0,bx0=0,by0=0,lastMoveT=0;
 const cv=$("medusa"), mx=cv.getContext("2d");
+// Adatta la tela della medusa alla larghezza dello schermo.
 function sizeGlobe(){
   const r=$("orbitWrap").getBoundingClientRect(); if(!r.width) return; W=r.width; dpr=Math.min(window.devicePixelRatio||1,2.5);
   cv.width=W*dpr;cv.height=W*dpr;mx.setTransform(dpr,0,0,dpr,0,0);
   cx=cy=W/2; TIP=Math.round(Math.min(34,W*.085)); layoutOrbs();
 }
+// Calcola dove stanno le icone dei tentacoli a ogni fotogramma.
 function layoutOrbs(){
   const n=orbData.length; bodyT=W*(0.27+0.10*Math.min(1,Math.sqrt(n/14))); if(!bodyR) bodyR=bodyT;
   orbData.forEach(o=>{o.size=Math.round(TIP*(0.86+0.18*o.w));o.el.style.width=o.el.style.height=o.size+"px";
     o.el.firstChild.style.width=o.el.firstChild.style.height=Math.round(o.size*0.5)+"px";});
 }
+// Colori della medusa per il tema attuale.
 function themeJ(){
   return isDark?{bell0:"rgba(205,235,255,.16)",bell1:"rgba(120,170,255,.08)",bell2:"rgba(170,130,255,.30)",rim:"rgba(190,225,255,.65)",canal:"rgba(200,230,255,.13)",gonad:"rgba(246,160,255,.62)",glow:"rgba(110,190,255,.20)",ring:"rgba(200,220,255,.11)",lbl:"rgba(200,215,240,.45)",core:"rgba(255,255,255,.35)",blur:true}
                :{bell0:"rgba(255,255,255,.42)",bell1:"rgba(170,200,245,.16)",bell2:"rgba(150,120,230,.32)",rim:"rgba(90,110,200,.55)",canal:"rgba(80,100,170,.14)",gonad:"rgba(190,90,220,.50)",glow:"rgba(120,160,255,.16)",ring:"rgba(60,60,67,.12)",lbl:"rgba(60,60,67,.45)",core:"rgba(255,255,255,.55)",blur:false};
 }
+// Fa "respirare" il corpo della medusa (pulsazione lenta).
 function stepBody(dt){
   if(!dragging){const k=38,c=8.5; vx+=(-k*bx-c*vx)*dt; vy+=(-k*by-c*vy)*dt; bx+=vx*dt; by+=vy*dt;}
   else if(performance.now()-lastMoveT>80){vx*=0.8;vy*=0.8;}
 }
+// Disegna la medusa: corpo trasparente, gonadi, canali e tentacoli che ondeggiano.
 function drawMedusa(t,dt){
   if(!W) return; mx.clearRect(0,0,W,W);
   const C=themeJ(), still=reduce;

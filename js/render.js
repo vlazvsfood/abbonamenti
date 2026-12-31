@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/render.js
-   Disegno delle schede: grafico della spesa, prossimi 30 giorni, Home
+   Medusa Tracker · js/render.js
+   Disegno della Home (elenco, servizi suggeriti), grafico della spesa annua e prossimi 30 giorni
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */
@@ -12,7 +12,9 @@ function yearEvents(){
   subs.filter(x=>x.active).forEach(x=>{for(let m=0;m<12;m++)occurrencesInMonth(x,y,m).forEach(d=>ev.push([d,eurPrice(x)]));});
   return ev.sort((a,b)=>a[0]-b[0]);
 }
+// Grafico della spesa annua: di quanti mesi è spostato il periodo mostrato.
 let chOff=0; // spostamento della finestra in mesi
+// Disegna il grafico della spesa (12 mesi) con il punto di oggi.
 function renderChart(){
   $("chartCard").hidden=settings.chart===false; if(settings.chart===false) return;
   const t=today(), sM=new Date(t.getFullYear(),t.getMonth()-8+chOff,1), eM=new Date(sM.getFullYear(),sM.getMonth()+12,1);
@@ -55,12 +57,14 @@ function renderChart(){
   $("chProj").textContent=eur(total);
   $("chNow").hidden=chOff===0;
 }
+// Sposta il periodo del grafico avanti o indietro di un mese.
 function shiftChart(d){
   const w=$("chWrap");
   if(reduce){chOff+=d;renderChart();return;}
   w.classList.add("sl",d>0?"out-l":"out-r");
   setTimeout(()=>{chOff+=d;renderChart();w.classList.remove("sl","out-l","out-r");w.classList.add(d>0?"out-r":"out-l");w.offsetWidth;w.classList.add("sl");w.classList.remove("out-l","out-r");setTimeout(()=>w.classList.remove("sl"),260);},200);
 }
+// Riquadro "Prossimi 30 giorni" in Home.
 function renderNext30(){
   $("nextCard").hidden=!settings.next30; if(!settings.next30) return;
   const t=today(), end=new Date(t); end.setDate(end.getDate()+30); const items=[];
@@ -79,6 +83,7 @@ function fillChips(c){c.replaceChildren();
   PRESETS.forEach(p=>{const b=document.createElement("button");b.type="button";b.className="chip";b.innerHTML='<i></i><span></span>';
     b.querySelector("i").innerHTML=svgIco(p[1]);glass(b.querySelector("i"),p[2]);b.querySelector("span").textContent=p[0];
     b.onclick=()=>openForm({name:p[0],icon:p[1],color:p[2],cat:p[3]});c.appendChild(b);});}
+// Ridisegna tutta l'app dopo ogni modifica: Home, medusa, calendario, Dettaglio, grafico.
 function render(){
   const act=subs.filter(s=>s.active), off=subs.filter(s=>!s.active);
   $("cntBadge").textContent=act.length; $("count").textContent=act.length; $("countLbl").textContent=act.length===1?"Attivo":"Attivi";

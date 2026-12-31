@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/storage.js
+   Medusa Tracker · js/storage.js
    Salvataggio dei dati, in tre modi:
    - "cloud": account Medusa (Supabase). I dati stanno anche sul telefono,
      così l'app funziona offline; le modifiche partono appena c'è rete.
@@ -12,19 +12,24 @@
 
 /* ---------- solo dispositivo (e dati di prima del login) ---------- */
 function lsLoad(){try{return JSON.parse(localStorage.getItem(LS_KEY)||"[]").map(norm);}catch(e){return [];}}
+// Salva gli abbonamenti sul dispositivo (modalità senza account).
 function lsSave(){try{localStorage.setItem(LS_KEY,JSON.stringify(subs));}catch(e){}}
+// Mostra (o toglie, con testo vuoto) un avviso in cima alla Home.
 function banner(t){const b=$("banner");b.replaceChildren();if(t){const d=document.createElement("div");d.className="banner";d.textContent=t;b.appendChild(d);}}
+// Scrive la nota sui dati in fondo alle Impostazioni.
 function setSync(t){$("syncNote").textContent="Dati: "+t.toLowerCase()+".";}
 
 /* ---------- copia sul telefono dei dati dell'account ----------
    store = { subs:[…], dirty:{id:1} da inviare, gone:{id:quando} eliminati da inviare, last:ultima sincronizzazione } */
 let store=null;
 const storeKey=uid=>"medusa.u."+uid;
+// Legge la copia sul telefono dei dati dell'utente (abbonamenti, modifiche da inviare, profilo).
 function storeLoad(uid){let s=null;try{s=JSON.parse(localStorage.getItem(storeKey(uid))||"null");}catch(e){}
   s=s&&typeof s==="object"?s:{};
   const pf=s.profile&&typeof s.profile==="object"?s.profile:{};
   return {subs:Array.isArray(s.subs)?s.subs.map(norm):[],dirty:s.dirty||{},gone:s.gone||{},last:s.last||0,
     profile:{name:String(pf.name||""),avatar:String(pf.avatar||""),updated:pf.updated||0,dirty:!!pf.dirty}};}
+// Salva la copia sul telefono dei dati dell'utente.
 function storeSave(){if(!store||!cloudUser)return;try{localStorage.setItem(storeKey(cloudUser.id),JSON.stringify(store));}catch(e){}}
 
 /* ---------- salva / elimina: uguali per tutte le modalità ---------- */
@@ -35,6 +40,7 @@ async function save(s){
   else if(mode==="db"){try{await col.doc(s.id).set(s);}catch(e){banner("Salvataggio non riuscito: controlla la connessione e riprova.");}}
   else lsSave();
 }
+// Elimina un abbonamento (nell'account resta un segnaposto, così sparisce anche dagli altri dispositivi).
 async function remove(id){
   subs=subs.filter(x=>x.id!==id); render();
   if(mode==="cloud"){store.subs=subs;store.gone[id]=Date.now();store.dirty[id]=1;storeSave();scheduleSync();}
@@ -44,7 +50,9 @@ async function remove(id){
 
 /* ---------- sincronizzazione con l'account (vince la modifica più recente) ---------- */
 let syncing=false, syncAgain=false, syncT=null;
+// Programma una sincronizzazione tra poco (più modifiche ravvicinate partono insieme).
 function scheduleSync(ms){clearTimeout(syncT);syncT=setTimeout(syncNow,ms==null?700:ms);}
+// Sincronizza adesso: scarica i dati dell'account, li unisce con quelli del telefono, invia le modifiche.
 async function syncNow(){
   if(mode!=="cloud"||!sb||!cloudUser) return;
   if(syncing){syncAgain=true;return;}
@@ -93,6 +101,7 @@ async function syncNow(){
 /* profilo (nome e foto): stessa regola, vince la modifica più recente.
    Se la tabella non c'è ancora (schema.sql non rieseguito) non blocca il resto. */
 let profileMissing=false;
+// Sincronizza nome e foto del profilo.
 async function syncProfile(){
   if(!sb||!cloudUser||!store) return;
   const p=store.profile;
@@ -108,11 +117,13 @@ async function syncProfile(){
     }
   }catch(e){profileMissing=/relation|does not exist|schema cache|42P01|PGRST205/i.test((e&&(e.message||e.code))||"");}
 }
+// Quante modifiche aspettano ancora di essere inviate all'account.
 const pendingCount=()=>store?Object.keys(store.dirty).length:0;
 
 /* ---------- avvio ---------- */
 function docsFrom(snap){const arr=snap&&snap.docs?snap.docs:(Array.isArray(snap)?snap:[]);
   return arr.map(d=>{const data=typeof d.data==="function"?d.data():(d.data||d);return norm(Object.assign({},data,{id:d.id||data.id}));});}
+// Avvio dei dati: fuori da Claude usa l'account Medusa, dentro Claude l'account Claude.
 async function initData(){
   // fuori da Claude: account Medusa
   if(!window.claude||!window.claude.use){

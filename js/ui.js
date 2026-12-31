@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/ui.js
-   Elementi grafici comuni: icone in vetro, righe dell'elenco, swipe, avvisi (toast), eliminazione con annulla
+   Medusa Tracker · js/ui.js
+   Elementi comuni: icone in vetro, righe dell'elenco, swipe (attiva/elimina), avvisi in basso, eliminazione con Annulla
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */
@@ -8,6 +8,7 @@
 
 /* ================= UI helpers ================= */
 function icoEl(s){const d=document.createElement("div");d.className="ico";glass(d,s.color);d.innerHTML=svgIco(s.icon);return d;}
+// Crea una riga dell'elenco in Home (icona, nome, prossimo rinnovo, prezzo), già scorrevole.
 function itemEl(s,dateOverride){
   const b=document.createElement("button");b.type="button";b.className="item"+(s.active?"":" off");
   const nd=dateOverride||nextRenewal(s), n=nd?daysTo(nd):null;
@@ -26,7 +27,10 @@ function itemEl(s,dateOverride){
 }
 /* swipe sulle voci: sinistra = elimina, destra = attiva/disattiva */
 let openSw=null;
+// Richiude una riga che era stata fatta scorrere.
 function closeSw(w){if(!w)return;if(w._set)w._set(0);if(openSw===w)openSw=null;}
+// Rende scorrevole una riga: verso destra attiva/disattiva, verso sinistra elimina.
+// A metà corsa restano visibili i pulsanti; oltre metà l'azione parte da sola.
 function swipeWrap(item,s,compact){
   const w=document.createElement("div");w.className="sw";
   const del=document.createElement("button");del.type="button";del.className="sw-act sw-del";del.innerHTML='<span class="ms">delete</span><span>Elimina</span>';
@@ -52,7 +56,9 @@ function swipeWrap(item,s,compact){
   return w;
 }
 document.addEventListener("pointerdown",e=>{if(openSw&&!openSw.contains(e.target))closeSw(openSw);},true);
+// Avviso in basso (toast): testo, pulsante facoltativo (es. Annulla) e icona (spunta verde o cestino rosso).
 let toastT=null;
+// Mostra l'avviso in basso per circa 2 secondi (5 se c'è il pulsante Annulla).
 function toast(txt,btn,cb,kind){const t=$("toast");clearTimeout(toastT);$("toastTxt").textContent=txt;$("toastBtn").textContent=btn||"";$("toastIco").textContent=kind==="del"?"delete":"check_circle";
   t.classList.toggle("del",kind==="del");$("toastBtn").onclick=()=>{t.classList.remove("show");clearTimeout(toastT);cb&&cb();};
   t.classList.add("show");toastT=setTimeout(()=>t.classList.remove("show"),btn?5000:1800);}
@@ -62,6 +68,7 @@ function askDelete(s){
   const copy=Object.assign({},s); remove(s.id);
   toast("\u201C"+s.name+"\u201D eliminato","Annulla",()=>{save(copy);toast("Ripristinato");},"del");
 }
+// Vecchia conferma di eliminazione con avviso (non più usata: ora si elimina subito con Annulla).
 function askDeleteOld(s){
   const ic=$("cfIco");ic.className="ico";glass(ic,s.color,true);ic.innerHTML=svgIco(s.icon);
   $("cfTitle").textContent="Eliminare \u201C"+s.name+"\u201D?";

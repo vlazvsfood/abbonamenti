@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/seabed.js
+   Medusa Tracker · js/seabed.js
    Fondale marino animato: caustiche, raggi di luce, neve marina, bokeh
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
@@ -9,8 +9,10 @@
 /* ================= fondale marino realistico (versione fluida) ================= */
 // livelli statici pre-renderizzati una volta; per frame solo caustiche, raggi, bokeh e neve marina
 const sc=$("stars"), sx=sc.getContext("2d"); let VW=0,VH=0,BD=1, snow=[], bokeh=[], rays=[];
+// Immagine pronta di un raggio di luce (disegnata una volta sola per velocità).
 let raySprite=null, bokSprite=null, statLayer=null, statDark=null, caus=null, cctx=null, cImg=null;
 const CW=96, CH=72;
+// Prepara le immagini riutilizzate a ogni fotogramma (raggi, particelle).
 function makeSprites(){
   raySprite=document.createElement("canvas"); raySprite.width=64; raySprite.height=512; const r=raySprite.getContext("2d");
   let g=r.createLinearGradient(0,0,64,0); g.addColorStop(0,"rgba(255,255,255,0)"); g.addColorStop(.5,"rgba(255,255,255,1)"); g.addColorStop(1,"rgba(255,255,255,0)");
@@ -22,6 +24,7 @@ function makeSprites(){
   b.fillStyle=g; b.fillRect(0,0,64,64);
   caus=document.createElement("canvas"); caus.width=CW; caus.height=CH; cctx=caus.getContext("2d"); cImg=cctx.createImageData(CW,CH);
 }
+// Disegna una volta sola le parti ferme del fondale.
 function buildStatic(){
   const dk=isDark; statDark=dk;
   statLayer=document.createElement("canvas"); statLayer.width=Math.round(VW*BD); statLayer.height=Math.round(VH*BD);
@@ -38,6 +41,7 @@ function buildStatic(){
   for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=14;}
   gx.putImageData(id,0,0); c.fillStyle=c.createPattern(gc,"repeat"); c.fillRect(0,0,VW,VH);
 }
+// Adatta la tela del fondale allo schermo.
 function sizeStars(){
   BD=Math.min(window.devicePixelRatio||1,1.5); VW=innerWidth; VH=innerHeight; sc.width=Math.round(VW*BD); sc.height=Math.round(VH*BD); sx.setTransform(BD,0,0,BD,0,0);
   makeSprites(); buildStatic();
@@ -45,6 +49,7 @@ function sizeStars(){
   bokeh=Array.from({length:9},()=>({x:Math.random()*VW,y:Math.random()*VH*.8,r:10+Math.random()*28,s:.1+Math.random()*.3,p:Math.random()*6.28,a:.03+Math.random()*.06}));
   rays=Array.from({length:6},(_,i)=>({x:VW*(i/5)*1.1-VW*.05,w:VW*(.10+Math.random()*.14),a:.35+Math.random()*.5,p:Math.random()*6.28,sk:.18+Math.random()*.12}));
 }
+// Aggiorna i riflessi d'acqua che si muovono sul fondale.
 function updateCaustics(t){
   const D=cImg.data, dk=isDark, cr=dk?175:255, cg=dk?228:255, k=dk?120:170, s1=Math.sin, t1=t*.55,t2=t*.28,t3=t*.45,t4=t*.22,t5=t*.37;
   for(let y=0;y<CH;y++){const yy=y/CH, v=yy*7, fade=Math.pow(1-yy,1.6)*k, sv=s1(v*.8+t1)*1.5;
@@ -55,6 +60,7 @@ function updateCaustics(t){
   cctx.putImageData(cImg,0,0);
 }
 let causT=0;
+// Disegna il fondale a ogni fotogramma (riflessi, raggi, particelle che galleggiano).
 function drawStars(t){
   const ts=t/1000, dk=isDark; if(statDark!==dk) buildStatic();
   sx.setTransform(BD,0,0,BD,0,0); sx.clearRect(0,0,VW,VH);

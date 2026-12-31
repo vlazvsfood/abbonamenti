@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/auth.js
+   Medusa Tracker · js/auth.js
    Account Medusa (Supabase): accesso, registrazione, password dimenticata,
    nuova password, esci, elimina account, trasferimento dei dati di prima del login.
    I file JS condividono le stesse variabili globali: vanno caricati
@@ -7,7 +7,10 @@
    ========================================================================== */
 "use strict";
 
+// sb = collegamento a Supabase; cloudUser = utente collegato; authMode = schermata di accesso mostrata;
+// recovering = true se si è arrivati dal link "password dimenticata".
 let sb=null, cloudUser=null, authMode="in", recovering=false;
+// Nome con cui Supabase salva la sessione sul dispositivo.
 const SB_TOKEN_KEY="sb-"+(SB_URL.match(/https:\/\/([^.]+)\./)||[,"x"])[1]+"-auth-token";
 
 /* utente salvato sul telefono: permette di aprire l'app anche senza rete */
@@ -49,12 +52,14 @@ function cloudStart(){
   setInterval(()=>{if(document.visibilityState==="visible")syncNow();},120000);
 }
 
+// Entra nell'app con l'utente indicato: carica la copia locale dei suoi dati e nasconde l'accesso.
 function enterApp(user){
   cloudUser=user; mode="cloud"; store=storeLoad(user.id); subs=store.subs; render();
   if(!recovering) hideAuth();
   renderAccount(); setSync("Sincronizzati con il tuo account");
   offerLegacy();
 }
+// Esce: svuota l'app e torna alla schermata di accesso.
 function leaveApp(){
   cloudUser=null; store=null; mode="local"; subs=[]; render(); renderAccount(); showAuth("in");
 }
@@ -74,10 +79,12 @@ function offerLegacy(){
 
 /* ---------- stato della sincronizzazione (Impostazioni → Account) ---------- */
 let cloudState="ok";
+// Scrive lo stato della sincronizzazione sotto il nome in Impostazioni → Account.
 function setCloudState(s){cloudState=s;const el=$("accSync");if(!el)return;
   const n=pendingCount();
   el.textContent=s==="sync"?"Sincronizzazione…":s==="offline"?(n?"Offline · le modifiche partiranno con la rete":"Offline"):s==="error"?"Sincronizzazione non riuscita · riprova più tardi":"Sincronizzato";
   el.classList.toggle("warn",s==="error");}
+// Disegna il gruppo Account: foto (o iniziale), nome (o email), stato.
 function renderAccount(){
   const has=!!cloudUser; $("accGroup").hidden=!has; $("accLabel").hidden=!has;
   if(!has) return;
@@ -111,14 +118,17 @@ function showAuth(m){
   if($("auPw").type!=="password") toggleEye();
   if(window.matchMedia&&matchMedia("(pointer:fine)").matches) setTimeout(()=>{(m==="newpw"?$("auPw"):$("auEmail")).focus();},80);
 }
+// Nasconde la schermata di accesso con una dissolvenza.
 function hideAuth(){const A=$("auth");if(A.hidden)return;A.classList.add("leaving");document.documentElement.classList.remove("auth-on");
   requestAnimationFrame(()=>{sizeGlobe();placeAllThumbs();});
   setTimeout(()=>{A.hidden=true;A.classList.remove("leaving");},reduce?0:420);
   $("auPw").value="";}
+// Mostra un messaggio nella schermata di accesso (rosso, o verde se ok) con eventuale dettaglio tecnico.
 function authMsg(t,ok,detail){const m=$("auMsg");m.textContent=t;m.hidden=!t;m.classList.toggle("ok",!!ok);
   if(detail){const d=document.createElement("small");d.className="auth-detail";d.setAttribute("translate","no");d.textContent=detail;m.appendChild(d);}}
 // dettaglio tecnico dell'errore (serve a capire cosa è successo)
 function errDetail(e){if(!e)return "";const p=[e.code||e.error_code,e.status,e.message||e.error_description||e.msg].filter(Boolean);return p.length?"Dettaglio: "+p.join(" · "):"";}
+// Traduce gli errori di Supabase in messaggi chiari in italiano.
 function authErr(e){
   const s=((e&&(e.message||e.error_description||e.msg))||"")+" "+((e&&e.code)||"");
   if(/invalid login credentials|invalid_credentials/i.test(s)) return "Email o password non corretti.";
@@ -136,6 +146,7 @@ function authErr(e){
   if(/fetch|network|load failed|offline/i.test(s)||navigator.onLine===false) return "Nessuna connessione a internet.";
   return "Qualcosa non ha funzionato. Riprova.";
 }
+// Indirizzo dell'app (dove portano i link delle email).
 const appUrl=()=>location.origin+location.pathname;
 
 $("auForm").addEventListener("submit",async e=>{
@@ -208,7 +219,9 @@ function paintAvatar(el,img,label){
   const t=el.querySelector("#pfInit")||el; if(t===el) el.textContent=img?"":(String(label||"?").trim()[0]||"?").toUpperCase();
   else t.textContent=img?"":(String(label||"?").trim()[0]||"?").toUpperCase();
 }
+// Bozza del profilo mentre la scheda Profilo è aperta (si salva solo con ✓).
 let pfDraft=null;
+// Apre la scheda Profilo (nome e foto).
 function openProfile(){
   if(!cloudUser||!store) return;
   const pf=store.profile; pfDraft={name:pf.name,avatar:pf.avatar};
@@ -216,29 +229,37 @@ function openProfile(){
   paintAvatar($("pfAv"),pfDraft.avatar,pfDraft.name||cloudUser.email); $("pfRemove").hidden=!pfDraft.avatar;
   $("pfScrim").classList.add("open");
 }
+// Chiude la scheda Profilo senza salvare.
 function closeProfile(){$("pfScrim").classList.remove("open");pfDraft=null;}
 /* ritaglio della foto, come in Contatti su iPhone: un dito sposta, due dita (o la barra, o la rotellina) ingrandiscono */
 const crop={img:null,w:0,h:0,D:0,zoom:1,tx:0,ty:0,pts:new Map(),start:null,cb:null};
+// Legge la foto scelta e, se è enorme, la rimpicciolisce (max 1600 px).
 function loadPhoto(file){return new Promise((ok,ko)=>{
   const url=URL.createObjectURL(file), im=new Image();
   im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight));   // le foto enormi vengono rimpicciolite subito
     const c=document.createElement("canvas");c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
     c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c);};
   im.onerror=()=>{URL.revokeObjectURL(url);ko(new Error("img"));}; im.src=url;});}
+// Calcola la grandezza del cerchio di ritaglio in base allo schermo.
 function cropLayout(){const st=$("cropStage").getBoundingClientRect(); crop.D=Math.min(st.width,st.height)*0.86;
   const m=document.querySelector(".crop-mask"); m.style.width=m.style.height=crop.D+"px";}
+// Impedisce di spostare la foto fino a lasciare vuoti dentro il cerchio.
 function cropClamp(){const sc=crop.D/Math.min(crop.w,crop.h)*crop.zoom, mx=Math.max(0,(crop.w*sc-crop.D)/2), my=Math.max(0,(crop.h*sc-crop.D)/2);
   crop.tx=Math.max(-mx,Math.min(mx,crop.tx)); crop.ty=Math.max(-my,Math.min(my,crop.ty)); return sc;}
+// Aggiorna posizione e zoom della foto sullo schermo.
 function cropDraw(){const sc=cropClamp(), im=$("cropImg");
   im.style.width=crop.w+"px"; im.style.height=crop.h+"px";
   im.style.transform="translate(-50%,-50%) translate("+crop.tx+"px,"+crop.ty+"px) scale("+sc+")";
   $("cropZoom").value=crop.zoom;}
+// Apre il ritaglio con la foto indicata; cb riceve l'immagine finale.
 function openCrop(canvas,cb){
   crop.w=canvas.width;crop.h=canvas.height;crop.zoom=1;crop.tx=0;crop.ty=0;crop.cb=cb;crop.pts.clear();
   $("cropImg").src=canvas.toDataURL("image/jpeg",.92); crop.canvas=canvas;
   $("crop").hidden=false; requestAnimationFrame(()=>{cropLayout();cropDraw();$("crop").classList.add("on");});
 }
+// Chiude il ritaglio.
 function closeCrop(){$("crop").classList.remove("on");setTimeout(()=>{$("crop").hidden=true;$("cropImg").removeAttribute("src");crop.canvas=null;},reduce?0:260);}
+// Cambia lo zoom (da 1 a 4) tenendo fermo il punto sotto le dita.
 function setZoom(z,cx,cy){ // ingrandisce tenendo fermo il punto sotto le dita
   z=Math.max(1,Math.min(4,z)); const r=$("cropStage").getBoundingClientRect(), px=(cx==null?0:cx-(r.left+r.width/2)), py=(cy==null?0:cy-(r.top+r.height/2));
   const k=z/crop.zoom; crop.tx=px-(px-crop.tx)*k; crop.ty=py-(py-crop.ty)*k; crop.zoom=z; cropDraw();}

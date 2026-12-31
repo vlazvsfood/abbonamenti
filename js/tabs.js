@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/tabs.js
-   Barra in basso e controlli segmentati: cursore scorrevole/trascinabile, swipe tra le schede
+   Medusa Tracker · js/tabs.js
+   Barra in basso e selettori a pillola (scorrevoli e trascinabili), passaggio animato tra le pagine,
+   swipe a destra/sinistra per cambiare pagina
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */
@@ -9,6 +10,7 @@
 /* ================= tab ================= */
 /* ===== cursori scorrevoli e trascinabili (barra e controlli segmentati) ===== */
 const thumbs=[];
+// Pillola scorrevole per la barra in basso e i selettori (Auto/Giorno/Notte…): si può anche trascinare.
 function makeSlider(box,thumb,btnSel,selAttr,inset,liquid){
   const btns=()=>[...box.querySelectorAll(btnSel)];
   const st={x:null,w:0};
@@ -47,6 +49,7 @@ function makeSlider(box,thumb,btnSel,selAttr,inset,liquid){
   new MutationObserver(()=>place(true)).observe(box,{subtree:true,attributes:true,attributeFilter:[selAttr]});
   thumbs.push(place); requestAnimationFrame(()=>place(false));
 }
+// Rimette ogni pillola sotto il pulsante selezionato.
 function placeAllThumbs(){thumbs.forEach(f=>f(false));}
 document.querySelectorAll(".seg").forEach(seg=>{const t=document.createElement("span");t.className="seg-thumb";t.setAttribute("aria-hidden","true");seg.prepend(t);makeSlider(seg,t,"button","aria-pressed",0,true);});
 makeSlider($("tabbar"),$("tabInd"),".tab","aria-selected",3,true);
@@ -55,9 +58,12 @@ window.addEventListener("resize",()=>requestAnimationFrame(placeAllThumbs));
 /* cambio sezione morbido, come su iOS: toccando la barra le sezioni si dissolvono l'una nell'altra,
    con lo swipe scivolano di lato. La vecchia resta sopra per un attimo (fissa, non cliccabile): nessuno "scatto". */
 const VIEW_ORDER=["v-planet","v-det","v-cal","v-set"];
+// Passaggio tra pagine: la pagina che sta uscendo e la sua animazione.
 let leaving=null, nextSlide=false;
+// Termina subito il passaggio in corso e nasconde la pagina vecchia.
 function finishLeaving(){if(!leaving)return;const {el,an}=leaving;leaving=null;try{an.cancel();}catch(e){}
   el.hidden=true;el.style.cssText="";el.removeAttribute("aria-hidden");}
+// Mostra un'altra pagina con l'animazione "a spinta" (dir: 1 avanti, -1 indietro).
 function switchView(id,dir){
   finishLeaving();
   const cur=[...document.querySelectorAll(".view")].find(v=>!v.hidden), next=$(id);

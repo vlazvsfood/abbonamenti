@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/detail.js
-   Scheda Dettaglio: righe compatte, ricerca, riepilogo del mese, budget, statistiche
+   Medusa Tracker · js/detail.js
+   Pagina Dettaglio: elenco compatto con interruttori, ricerca, riepilogo del mese, spesa per categoria
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */
@@ -8,7 +8,9 @@
 
 /* ================= dettaglio ================= */
 let detMode=settings.defView||"m";  // si ricorda l'ultima scelta
+// Nomi delle cadenze da mostrare (Mensile, Annuale…).
 const CAD={m:"Mensile",b:"Ogni 2 mesi",q:"Trimestrale",s:"Semestrale",y:"Annuale",w:"Settimanale"};
+// Crea una riga del Dettaglio: icona, nome, cadenza, costo al mese o all'anno, interruttore attivo.
 function drowEl(s){
   const r=document.createElement("div");r.className="drow"+(s.active?"":" off");r.setAttribute("role","button");r.tabIndex=0;
   r.setAttribute("aria-label",s.name+", "+CAD[s.cycle||"m"]);
@@ -28,8 +30,11 @@ function drowEl(s){
   r.addEventListener("click",open);r.addEventListener("keydown",e=>{if(e.key==="Enter")open();});
   return swipeWrap(r,s,true);
 }
+// Testo cercato nel Dettaglio (vuoto = nessuna ricerca).
 let srchQ="";
+// true se l'abbonamento corrisponde alla ricerca (nome, categoria o pagamento).
 function matchQ(s){if(!srchQ)return true;const q=srchQ.toLowerCase();return [s.name,s.cat,s.pay,CAD[s.cycle||"m"]].some(v=>v&&String(v).toLowerCase().includes(q));}
+// Riquadro del mese: totale, barra dei pagati e numero di rinnovi.
 function renderMonthSum(){
   const t=today(), y=t.getFullYear(), m=t.getMonth(); let tot=0,n=0,left=0,nl=0;
   subs.filter(x=>x.active).forEach(x=>occurrencesInMonth(x,y,m).forEach(d=>{const p=eurPrice(x);tot+=p;n++;if(d>=t){left+=p;nl++;}}));
@@ -37,6 +42,7 @@ function renderMonthSum(){
   $("msTot").textContent=eur(tot); $("msBar").style.width=(tot?((tot-left)/tot*100):0).toFixed(1)+"%";
   $("msSub").textContent=(n===1?"1 rinnovo":n+" rinnovi")+" · "+(nl?(nl===1?"1 ancora da pagare":nl+" ancora da pagare")+" ("+eur(left)+")":"tutti pagati");
 }
+// Disegna tutta la pagina Dettaglio: elenco, totale, spesa per categoria.
 function renderDet(){
   renderMonthSum();
   const allAct=subs.filter(s=>s.active), allOff=subs.filter(s=>!s.active);

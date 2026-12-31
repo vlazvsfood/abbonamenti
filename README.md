@@ -49,53 +49,62 @@ css/              stili, da caricare nell'ordine di index.html
 js/               logica, da caricare nell'ordine di index.html
 ```
 
-### css/
+### css/ (caricati in quest'ordine)
 
 | File | Contenuto |
 |---|---|
 | `base.css` | Colori, tema giorno/notte, font di sistema Apple, impostazioni di base, zona medusa |
-| `lists.css` | Righe degli abbonamenti, icone in vetro, swipe Elimina/Attiva |
-| `tabbar.css` | Barra in basso stile Revolut con pillola scorrevole |
-| `calendar.css` | Calendario stile Apple e controlli segmentati |
-| `settings.css` | Impostazioni, schede in vetro, info, avvisi in basso, ricerca, riepilogo del mese, grafico |
-| `sheets.css` | Schede che salgono dal basso, avvisi stile iOS, Dettaglio, ritocchi finali |
-| `auth.css` | Schermata di accesso e gruppo Account nelle Impostazioni |
-| `ios.css` | Rifinitura stile iOS 26: angoli, vetro, tocchi e animazioni (va caricato per ultimo) |
+| `lists.css` | Righe degli abbonamenti, icone in vetro, swipe Elimina/Attiva, servizi suggeriti |
+| `tabbar.css` | Barra in basso galleggiante con pillola scorrevole |
+| `calendar.css` | Calendario stile Apple, righe dei rinnovi scorrevoli |
+| `settings.css` | Impostazioni, riquadri in vetro, popup info, avviso in basso, ricerca, grafico, spesa per categoria |
+| `sheets.css` | Schede che salgono dal basso, avvisi stile iOS, pagina Dettaglio |
+| `ios.css` | Rifinitura stile iOS 26: angoli, vetro, tocchi, animazioni, bordi sfumati |
+| `auth.css` | Schermata di accesso, gruppo Account, scheda Profilo, ritaglio della foto |
 
-### js/
+### js/ (caricati in quest'ordine)
 
 | File | Contenuto |
 |---|---|
 | `icons.js` | Disegni delle 20 icone degli abbonamenti |
-| `config.js` | Costanti: colori, servizi suggeriti, cadenze, utility (`$`, `eur`) |
+| `config.js` | Costanti: colori, servizi suggeriti, cadenze, indirizzo Supabase, piccole utility |
 | `state.js` | Stato: abbonamenti, impostazioni |
 | `i18n.js` | Italiano/inglese: dizionario e traduzione automatica dei testi |
 | `theme.js` | Tema giorno/notte |
 | `dates.js` | Calcoli su date e soldi: prossimo rinnovo, costo mensile/annuo |
-| `ui.js` | Elementi comuni: righe, swipe, avvisi, eliminazione con "Annulla" |
-| `detail.js` | Scheda Dettaglio: righe compatte, ricerca, riepilogo del mese, budget, statistiche |
-| `render.js` | Grafico della spesa, prossimi 30 giorni, Home |
-| `medusa.js` | La medusa: corpo, tentacoli, scheda rapida al tocco |
+| `ui.js` | Elementi comuni: righe, swipe, avvisi in basso, eliminazione con "Annulla" |
+| `detail.js` | Pagina Dettaglio: elenco, ricerca, riepilogo del mese, spesa per categoria |
+| `render.js` | Disegno della Home, grafico della spesa, prossimi 30 giorni |
+| `medusa.js` | La medusa: corpo, tentacoli, riepilogo al tocco |
 | `seabed.js` | Fondale marino animato |
-| `loop.js` | Ciclo di animazione |
+| `loop.js` | Ciclo di animazione (fondale e medusa) |
 | `calendar.js` | Calendario |
-| `settings.js` | Impostazioni, funzioni avanzate, popup info, esportazione CSV |
-| `tabs.js` | Barra in basso, controlli segmentati, swipe tra le schede |
-| `auth.js` | Account: accesso, registrazione, password dimenticata, esci, elimina account |
+| `settings.js` | Impostazioni: tema, lingua, popup info, conferme, cancella tutto |
+| `tabs.js` | Barra in basso, selettori a pillola, passaggio animato tra le pagine |
 | `storage.js` | Salvataggio: account Medusa con copia sul telefono e sincronizzazione (o account Claude dentro Claude) |
-| `editor.js` | Scheda di modifica dell'abbonamento |
-| `main.js` | Avvio dell'app e comportamenti globali |
+| `auth.js` | Account: accesso, registrazione, password, esci, elimina, profilo (nome e foto), ritaglio foto |
+| `editor.js` | Scheda Aggiungi/Modifica, ricerca, servizi suggeriti |
+| `main.js` | Avvio dell'app e comportamenti globali (schede, tastiera, tasto Indietro) |
+
+### Dove guardare per…
+
+- **cambiare i servizi suggeriti** → `PRESETS` in `js/config.js`
+- **cambiare colori o categorie** → `COLORS` e `CAT_COLOR` in `js/config.js`
+- **cambiare un testo** → in `index.html` (italiano) e la traduzione in `js/i18n.js`
+- **come si calcola il prossimo rinnovo** → `nextRenewal` in `js/dates.js`
+- **come funziona la sincronizzazione** → `syncNow` in `js/storage.js`
+- **le animazioni tra le pagine** → `switchView` in `js/tabs.js`
+- **database e regole di sicurezza** → `schema.sql` (da eseguire in Supabase, non va su GitHub)
 
 ## Note tecniche
 
 - I file JS sono script classici che condividono le stesse variabili globali:
   **l'ordine di caricamento in `index.html` è importante**. Anche nei CSS l'ordine
   conta, perché le regole successive ritoccano quelle precedenti.
-- Unica risorsa esterna: il font delle piccole icone di interfaccia (Material
-  Symbols, Google Fonts). Medusa, fondale e icone degli abbonamenti sono disegnati
-  dal codice.
-- L'app funziona anche dentro Claude: lì usa il salvataggio nell'account
-  (`claude.use("db")`). Fuori da Claude salva sul dispositivo; l'esportazione CSV
-  apre il foglio di condivisione dell'iPhone o scarica il file.
+- Medusa, fondale e icone degli abbonamenti sono disegnati dal codice.
+- Risorse esterne: il font delle piccole icone di interfaccia (Google Fonts) e la
+  libreria di Supabase (jsDelivr). Dopo la prima apertura restano salvate sul telefono.
+- L'app funziona anche dentro Claude: lì usa il salvataggio nell'account Claude
+  (`claude.use("db")`) invece dell'account Medusa.
 - Icone degli abbonamenti: Ionicons (licenza MIT). Icone della barra e info:
   Phosphor (licenza MIT).

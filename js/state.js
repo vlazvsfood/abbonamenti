@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/state.js
-   Stato dell'app: abbonamenti, modalità di salvataggio, impostazioni dell'utente
+   Medusa Tracker · js/state.js
+   Stato dell'app: abbonamenti, modalità di salvataggio, impostazioni dell'utente (salvate sul dispositivo)
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */

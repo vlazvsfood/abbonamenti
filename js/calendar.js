@@ -1,18 +1,21 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/calendar.js
-   Calendario: griglia del mese, rinnovi del giorno, swipe tra i mesi
+   Medusa Tracker · js/calendar.js
+   Calendario: griglia del mese, rinnovi del giorno (scorrevoli come in Home), cambio mese
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */
 "use strict";
 
 /* ================= calendario ================= */
+// Disegna il calendario del mese mostrato (calY/calM) e l'elenco dei rinnovi sotto.
+// calSel = giorno selezionato (0 = tutto il mese).
 function renderCal(){
   if(calY==null){const t=today();calY=t.getFullYear();calM=t.getMonth();}
   const first=new Date(calY,calM,1), days=new Date(calY,calM+1,0).getDate(), t=today();
   $("calYear").textContent=calY; $("calMonth").textContent=first.toLocaleDateString(LOC(),{month:"long"});
   const isThisMonth=calY===t.getFullYear()&&calM===t.getMonth();
   $("todayBtn").style.visibility=(isThisMonth&&(!calSel||calSel===t.getDate()))?"hidden":"";
+  // occ[giorno] = abbonamenti che si rinnovano quel giorno; tot = spesa del mese; left = ancora da pagare
   const occ={}; let tot=0,left=0;
   subs.filter(s=>s.active).forEach(s=>occurrencesInMonth(s,calY,calM).forEach(d=>{const k=d.getDate();(occ[k]=occ[k]||[]).push(s);const p=eurPrice(s);tot+=p;if(d>=t)left+=p;}));
   const trialOn={}; if(settings.trials) subs.filter(s=>s.active&&s.trialEnd).forEach(s=>{const d=parseD(s.trialEnd);if(d.getFullYear()===calY&&d.getMonth()===calM)(trialOn[d.getDate()]=trialOn[d.getDate()]||[]).push(s);});
@@ -22,6 +25,7 @@ function renderCal(){
   const wd=lang()==="en"?["M","T","W","T","F","S","S"]:["L","M","M","G","V","S","D"];
   const weIdx=settings.weekStart===1?[5,6]:[0,6];
   $("calWd").replaceChildren(...wd.map((w,i)=>{const e=document.createElement("div");e.textContent=w;if(weIdx.includes(i))e.className="we";return e;}));
+  // griglia dei giorni: caselle vuote prima del giorno 1, poi un pulsante per giorno con i pallini colorati
   const G=$("calGrid"); G.replaceChildren();
   const lead=(first.getDay()-settings.weekStart+7)%7;
   for(let i=0;i<lead;i++){const e=document.createElement("div");e.className="day out";G.appendChild(e);}
@@ -39,6 +43,7 @@ function renderCal(){
     b.onclick=()=>{calSel=d;renderCal();};
     G.appendChild(b);
   }
+  // elenco sotto il calendario: i rinnovi del giorno scelto, o di tutto il mese
   const L=$("calList"), items=[];
   if(calSel){
     const dd=new Date(calY,calM,calSel);
@@ -62,6 +67,7 @@ function renderCal(){
     b.addEventListener("click",()=>{if(b.dataset.swiped){delete b.dataset.swiped;return;}openForm(s);});
     return isTrial?b:swipeWrap(b,s);}));
 }
+// Passa al mese precedente o successivo con una piccola animazione.
 function shiftMonth(d){
   const G=$("calGrid");
   const go=()=>{calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}const t=today();calSel=(calY===t.getFullYear()&&calM===t.getMonth())?t.getDate():1;renderCal();};

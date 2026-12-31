@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/main.js
-   Avvio dell'app e comportamenti globali (blocco scorrimento, chiusura schede trascinando)
+   Medusa Tracker · js/main.js
+   Avvio dell'app e comportamenti globali: chiudere le schede trascinando, bloccare la pagina sotto le schede,
+   adattare le schede alla tastiera, Esc / tasto Indietro, correzione dello schermo dopo la tastiera su iPhone
    I file JS condividono le stesse variabili globali: vanno caricati
    nell'ordine indicato in index.html.
    ========================================================================== */

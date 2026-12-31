@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Tracker abbonamenti Medusa · js/icons.js
+   Medusa Tracker · js/icons.js
    Disegni vettoriali delle 20 icone degli abbonamenti (stile iOS, Ionicons, licenza MIT;
    l'icona "play" è ridisegnata per essere centrata otticamente).
    ========================================================================== */
