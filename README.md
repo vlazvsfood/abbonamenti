@@ -20,11 +20,17 @@ dall'alto rappresenta gli abbonamenti attivi:
    `https://TUO-NOME-UTENTE.github.io/abbonamenti/`.
 5. Sull'iPhone apri l'indirizzo con **Safari → Condividi → Aggiungi alla schermata Home**.
 
-## Dati
+## Account e dati
 
-I dati restano salvati sul dispositivo, nell'app installata sulla Home: nessun
-server, nessuna sincronizzazione. Per spostarli da un'altra copia dell'app usa
-**Impostazioni → Copia backup** e poi **Ripristina da backup**.
+Ogni persona crea il suo account (email e password) e vede solo i propri abbonamenti.
+I dati stanno nel database Supabase e anche sul telefono, così l'app si apre pure
+senza rete: le modifiche fatte offline partono appena torna la connessione.
+
+- Indirizzo del progetto e chiave pubblica sono in `js/config.js` (`SB_URL`, `SB_KEY`).
+- La tabella e le regole di sicurezza si creano una volta sola con `schema.sql`,
+  da incollare in Supabase → SQL Editor → Run (il file non va caricato su GitHub).
+- La chiave **secret / service_role** non va mai messa nel codice.
+- **Impostazioni → Esporta in CSV** scarica una copia leggibile in Excel o Numbers.
 
 ## Aggiornare l'app
 
@@ -52,6 +58,8 @@ js/               logica, da caricare nell'ordine di index.html
 | `calendar.css` | Calendario stile Apple e controlli segmentati |
 | `settings.css` | Impostazioni, schede in vetro, info, avvisi in basso, ricerca, riepilogo del mese, grafico |
 | `sheets.css` | Schede che salgono dal basso, avvisi stile iOS, Dettaglio, ritocchi finali |
+| `auth.css` | Schermata di accesso e gruppo Account nelle Impostazioni |
+| `ios.css` | Rifinitura stile iOS 26: angoli, vetro, tocchi e animazioni (va caricato per ultimo) |
 
 ### js/
 
@@ -72,9 +80,9 @@ js/               logica, da caricare nell'ordine di index.html
 | `calendar.js` | Calendario |
 | `settings.js` | Impostazioni, funzioni avanzate, popup info, esportazione CSV |
 | `tabs.js` | Barra in basso, controlli segmentati, swipe tra le schede |
-| `storage.js` | Salvataggio (account Claude o browser) |
+| `auth.js` | Account: accesso, registrazione, password dimenticata, esci, elimina account |
+| `storage.js` | Salvataggio: account Medusa con copia sul telefono e sincronizzazione (o account Claude dentro Claude) |
 | `editor.js` | Scheda di modifica dell'abbonamento |
-| `backup.js` | Copia e ripristino del backup |
 | `main.js` | Avvio dell'app e comportamenti globali |
 
 ## Note tecniche

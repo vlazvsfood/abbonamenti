@@ -36,7 +36,7 @@ const EN={
 "Dati":"Data","Esporta in CSV":"Export to CSV","Esporta":"Export","Copia backup":"Copy backup","Copia":"Copy","Ripristina da backup":"Restore from backup","Incolla":"Paste","Ripristina":"Restore","Cancella tutti i dati":"Delete all data","Cancella":"Delete",
 "Il tuo backup":"Your backup","Testo del backup":"Backup text","Backup copiato: incollalo in una nota per conservarlo.":"Backup copied: paste it into a note to keep it safe.","Copia automatica non riuscita: seleziona il testo e copialo.":"Couldn't copy automatically: select the text and copy it.",
 "Il testo non sembra un backup valido di questa app.":"This text doesn't look like a valid backup from this app.","File CSV pronto.":"CSV file ready.","Esportazione annullata.":"Export cancelled.","Esportazione non riuscita: riprova.":"Export failed: try again.","Esportazione non disponibile qui: usa Copia backup.":"Export isn't available here: use Copy backup.",
-"Cancellare tutti i dati?":"Delete all data?","Verranno eliminati tutti gli abbonamenti, attivi e disattivati.":"All subscriptions, active and paused, will be deleted.","Cancella tutto":"Delete all","Sei sicuro?":"Are you sure?","L'operazione non si può annullare. Se vuoi, prima copia un backup.":"This can't be undone. You may want to copy a backup first.","Sì, cancella tutto":"Yes, delete everything","Tutti i dati sono stati cancellati.":"All data has been deleted.",
+"Cancellare tutti i dati?":"Delete all data?","Verranno eliminati tutti gli abbonamenti, attivi e disattivati.":"All subscriptions, active and paused, will be deleted.","Cancella tutto":"Delete all","Sei sicuro?":"Are you sure?","L'operazione non si può annullare. Se vuoi, prima esporta il CSV.":"This can\'t be undone. If you like, export the CSV first.","Sì, cancella tutto":"Yes, delete everything","Tutti i dati sono stati cancellati.":"All data has been deleted.",
 "I dati restano in questo browser. Apri l'app dal link di Claude per salvarli nel tuo account.":"Your data stays in this browser. Open the app from its Claude link to save it to your account.",
 "Accedi a Claude per sincronizzare i dati. Per ora restano in questo browser.":"Sign in to Claude to sync your data. For now it stays in this browser.",
 "Sincronizzazione non disponibile: i dati restano in questo browser.":"Sync unavailable: your data stays in this browser.","Salvataggio non riuscito: controlla la connessione e riprova.":"Couldn't save: check your connection and try again.","Eliminazione non riuscita: riprova.":"Couldn't delete: try again.",
@@ -48,8 +48,8 @@ const EN={
 "Aggiungono campi in più nella scheda di ogni abbonamento, dentro Altri dettagli: quota divisa con altre persone, storico dei prezzi, link e preavviso di disdetta, valute diverse dall'euro. I cambi valuta li imposti tu: l'app non li aggiorna da sola.":"They add extra fields to each subscription, under More details: cost split with other people, price history, cancellation link and notice, currencies other than the euro. You set the exchange rates: the app doesn't update them.",
 "Sfoca tutte le cifre dell'app: prezzi, totali, grafico e budget. Utile quando mostri il telefono a qualcuno. Gli importi restano salvati: spegni l'interruttore per rivederli.":"Blurs every amount in the app: prices, totals, chart and budget. Handy when you show your phone to someone. Nothing is lost: turn the switch off to see them again.",
 "Imposti quanto vuoi spendere al mese in abbonamenti. Nel Dettaglio compare una barra verde finché sei sotto, arancione oltre l'85% e rossa se superi il limite. Se lo sfori, anche il totale diventa rosso.":"Set how much you want to spend on subscriptions each month. Details shows a bar that is green while you're under, orange above 85% and red when you go over. If you exceed it, the total turns red too.",
-"Copia negli appunti tutti i tuoi abbonamenti sotto forma di testo: nome, prezzo, date, icona e colore. Incollalo in una nota per avere una copia di sicurezza, oppure usalo per trasferire i dati nell'altra app.":"Copies all your subscriptions to the clipboard as text: name, price, dates, icon and color. Paste it into a note to keep a safe copy, or use it to move your data to the other app.",
-"Incolla il testo copiato con Copia backup e gli abbonamenti tornano nell'app. Serve per recuperare i dati cancellati per sbaglio o per spostarli dall'app con l'atomo a questa.":"Paste the text you copied with Copy backup and your subscriptions come back into the app. Use it to recover data deleted by mistake, or to move it here from the atom app.","Prova gratuita":"Free trial","Disattivati ":"Inactive"
+"Copia negli appunti tutti i tuoi abbonamenti sotto forma di testo: nome, prezzo, date, icona e colore. Incollalo in una nota per avere una copia di sicurezza, oppure usalo per spostare i dati su un altro telefono o browser.":"Copies all your subscriptions to the clipboard as text: name, price, dates, icon and color. Paste it into a note to keep a safe copy, or use it to move your data to another phone or browser.",
+"Incolla il testo copiato con Copia backup e gli abbonamenti tornano nell'app. Serve per recuperare i dati cancellati per sbaglio o per spostarli da un altro telefono o browser.":"Paste the text you copied with Copy backup and your subscriptions come back into the app. Use it to recover data deleted by mistake, or to move it from another phone or browser.","Prova gratuita":"Free trial","Disattivati ":"Inactive"
 };
 const EN_RX=[
 [/^Tra (\d+) giorni$/,"In $1 days"],[/^tra (\d+) giorni$/,"in $1 days"],[/^(\d+)g$/,"$1d"],
@@ -64,6 +64,34 @@ const EN_RX=[
 [/^(Attiva|Disattiva) (.+)$/,(m,a,b)=>(a==="Attiva"?"Resume ":"Pause ")+b],[/^Info su (.+)$/,(m,a)=>"About "+(EN[a]||a)],[/^Info sulla medusa$/,"About the jellyfish"],[/^“(.+)” eliminato$/,"“$1” deleted"],[/^(\d+) ancora da pagare \((.+)\)$/,"$1 still to pay ($2)"],[/^1 ancora da pagare \((.+)\)$/,"1 still to pay ($1)"],[/^(.+) \/ (mese|anno|settimana|2 mesi|3 mesi|6 mesi)$/,(m,a,b)=>a+" / "+({"mese":"month","anno":"year","settimana":"week","2 mesi":"2 months","3 mesi":"3 months","6 mesi":"6 months"})[b]],[/^(\d+) attive$/,"$1 on"],[/^(\d+) g$/,"$1 d"],[/^30\+ g$/,"30+ d"],[/^Icona (.+)$/,"Icon $1"],[/^Colore (.+)$/,"Color $1"]
 ];
 const EN_DATA={"Dati: sincronizzati con il tuo account claude.":"Data: synced with your Claude account.","Dati: salvati su questo dispositivo.":"Data: saved on this device."};
+/* testi dell'account */
+Object.assign(EN,{"Accedi per ritrovare i tuoi abbonamenti su ogni dispositivo.":"Sign in to find your subscriptions on every device.","Accedi":"Sign in",
+"Crea il tuo account: bastano email e password.":"Create your account: just an email and a password.","Crea account":"Create account",
+"Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.":"Enter your email and we'll send you a link to choose a new password.","Invia link":"Send link",
+"Scegli la nuova password per il tuo account.":"Choose a new password for your account.","Salva password":"Save password","Nuova password":"New password",
+"Almeno 8 caratteri.":"At least 8 characters.","Password dimenticata?":"Forgot password?","Non hai un account?":"Don't have an account?","Hai già un account?":"Already have an account?",
+"Registrati":"Sign up","Torna all'accesso":"Back to sign in","Controlla la posta":"Check your email","Mostra password":"Show password","Nascondi password":"Hide password",
+"Serve la connessione a internet per accedere la prima volta.":"You need an internet connection to sign in the first time.","Serve la connessione a internet.":"You need an internet connection.",
+"Serve la connessione a internet":"You need an internet connection","Scrivi un'email valida.":"Enter a valid email.","La password deve avere almeno 8 caratteri.":"The password must be at least 8 characters.",
+"Scrivi la password.":"Enter your password.","Email o password non corretti.":"Wrong email or password.","Prima conferma l'email: apri il link che ti abbiamo mandato.":"Confirm your email first: open the link we sent you.",
+"Esiste già un account con questa email.":"An account with this email already exists.","La nuova password deve essere diversa da quella vecchia.":"The new password must be different from the old one.",
+"Troppi tentativi: riprova tra qualche minuto.":"Too many attempts: try again in a few minutes.","Questa email non sembra valida.":"This email doesn't look valid.",
+"Nessuna connessione a internet.":"No internet connection.","Qualcosa non ha funzionato. Riprova.":"Something went wrong. Please try again.",
+"Il link è scaduto: richiedine uno nuovo.":"The link has expired: request a new one.","Il link non è valido o è già stato usato.":"The link is invalid or has already been used.",
+"Password aggiornata":"Password updated","Account":"Account","Esci dall'account":"Sign out","Esci":"Sign out","Elimina account":"Delete account",
+"Sincronizzato":"Synced","Sincronizzazione…":"Syncing…","Offline":"Offline","le modifiche partiranno con la rete":"changes will be sent when you're back online",
+"Sincronizzazione non riuscita":"Sync failed","riprova più tardi":"try again later","Uscire dall'account?":"Sign out?",
+"Alcune modifiche non sono ancora arrivate al tuo account perché manca la connessione: uscendo ora andranno perse.":"Some changes haven't reached your account yet because you're offline: if you sign out now they'll be lost.",
+"I tuoi abbonamenti restano salvati nel tuo account e li ritrovi quando accedi di nuovo.":"Your subscriptions stay saved in your account and will be there when you sign in again.",
+"Eliminare l'account?":"Delete your account?","Verranno cancellati per sempre il tuo account e tutti i tuoi abbonamenti, su ogni dispositivo. Non si può annullare.":"Your account and all your subscriptions will be permanently deleted on every device. This can't be undone.",
+"Eliminazione non riuscita: riprova":"Deletion failed: try again","Account eliminato.":"Account deleted.","Aggiungere i dati di questo dispositivo?":"Add this device's data?","Aggiungi":"Add",
+"Su questo dispositivo c'è 1 abbonamento salvato prima dell'accesso. Vuoi aggiungerlo al tuo account?":"This device has 1 subscription saved before signing in. Add it to your account?",
+"1 abbonamento aggiunto":"1 subscription added"});
+EN_RX.push([/^Ti abbiamo mandato un'email a (.+)\. Apri il link per confermare l'account, poi torna qui e accedi\.$/,"We sent an email to $1. Open the link to confirm your account, then come back here and sign in."],
+ [/^Se esiste un account con (.+), riceverai un link per scegliere una nuova password\.$/,"If an account exists for $1, you'll get a link to choose a new password."],
+ [/^Su questo dispositivo ci sono (\d+) abbonamenti salvati prima dell'accesso\. Vuoi aggiungerli al tuo account\?$/,"This device has $1 subscriptions saved before signing in. Add them to your account?"],
+ [/^(\d+) abbonamenti aggiunti$/,"$1 subscriptions added"]);
+EN_DATA["Dati: sincronizzati con il tuo account."]="Data: synced with your account.";
 function lang(){return settings.lang==="en"?"en":"it";}
 function LOC(){return lang()==="en"?"en-GB":"it-IT";}
 function trSeg(t){const k=t.trim(); if(!k) return t; let r=EN[k]||EN_DATA[k];
@@ -93,5 +121,5 @@ new MutationObserver(ms=>{ if(trBusy) return; trBusy=true;
   trBusy=false; }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:TR_ATTR});
 
 
-totalMode=settings.defView||"y"; sortMode=settings.sort||"next";
+totalMode=settings.defView||"m"; sortMode=settings.sort||"next";
 let calY, calM, calSel=null;

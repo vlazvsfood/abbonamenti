@@ -10,3 +10,5 @@
 let subs=[], mode="local", col=null, editingId=null, totalMode="y", sortMode="next";
 let settings={weekStart:1}; try{Object.assign(settings,JSON.parse(localStorage.getItem(LS_SET)||"{}"));}catch(e){}
 settings.weekStart=1;
+// funzioni tolte: restano spente anche per chi le aveva attivate
+["lowMotion","privacy","budgetOn","shared","cancel","fx"].forEach(k=>delete settings[k]);

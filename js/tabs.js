@@ -48,24 +48,46 @@ function makeSlider(box,thumb,btnSel,selAttr,inset,liquid){
   thumbs.push(place); requestAnimationFrame(()=>place(false));
 }
 function placeAllThumbs(){thumbs.forEach(f=>f(false));}
-document.querySelectorAll(".seg").forEach(seg=>{const t=document.createElement("span");t.className="seg-thumb";t.setAttribute("aria-hidden","true");seg.prepend(t);makeSlider(seg,t,"button","aria-pressed",0,false);});
-makeSlider($("tabbar"),$("tabInd"),".tab","aria-selected",3,false);
+document.querySelectorAll(".seg").forEach(seg=>{const t=document.createElement("span");t.className="seg-thumb";t.setAttribute("aria-hidden","true");seg.prepend(t);makeSlider(seg,t,"button","aria-pressed",0,true);});
+makeSlider($("tabbar"),$("tabInd"),".tab","aria-selected",3,true);
 $("tabInd").style.height="46px";
 window.addEventListener("resize",()=>requestAnimationFrame(placeAllThumbs));
+/* cambio sezione morbido, come su iOS: toccando la barra le sezioni si dissolvono l'una nell'altra,
+   con lo swipe scivolano di lato. La vecchia resta sopra per un attimo (fissa, non cliccabile): nessuno "scatto". */
+const VIEW_ORDER=["v-planet","v-det","v-cal","v-set"];
+let leaving=null, nextSlide=false;
+function finishLeaving(){if(!leaving)return;const {el,an}=leaving;leaving=null;try{an.cancel();}catch(e){}
+  el.hidden=true;el.style.cssText="";el.removeAttribute("aria-hidden");}
+function switchView(id,dir,slide){
+  finishLeaving();
+  const cur=[...document.querySelectorAll(".view")].find(v=>!v.hidden), next=$(id);
+  if(!next||cur===next) return;
+  if(dir==null) dir=VIEW_ORDER.indexOf(id)>VIEW_ORDER.indexOf(cur&&cur.id)?1:-1;
+  const show=()=>{next.hidden=false;window.scrollTo(0,0);if(id==="v-planet")sizeGlobe();hideQuick();placeAllThumbs();};
+  if(!cur||reduce||!next.animate){if(cur)cur.hidden=true;show();return;}
+  const r=cur.getBoundingClientRect();
+  cur.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;margin:0;pointer-events:none;z-index:0";
+  cur.setAttribute("aria-hidden","true");
+  show();
+  const dx=slide?(dir>0?32:-32):0;
+  const an=cur.animate([{opacity:1,transform:"none"},{opacity:0,transform:slide?"translateX("+(-dx)+"px)":"scale(.985)"}],{duration:slide?190:160,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+  leaving={el:cur,an}; an.onfinish=()=>{if(leaving&&leaving.el===cur)finishLeaving();};
+  next.animate([{opacity:0,transform:slide?"translateX("+dx+"px)":"scale(.985)"},{opacity:1,transform:"none"}],{duration:slide?340:280,easing:"cubic-bezier(.2,.9,.3,1)"});
+}
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  $("tabbar").classList.remove("mini");
+  const target=t.dataset.v;
+  if(t.getAttribute("aria-selected")==="true"){ if(window.scrollY>0) window.scrollTo({top:0,behavior:reduce?"auto":"smooth"}); return; }
   document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
-  document.querySelectorAll(".view").forEach(v=>v.hidden=v.id!==t.dataset.v);
-  requestAnimationFrame(placeAllThumbs);
-  if(t.dataset.v==="v-planet")requestAnimationFrame(sizeGlobe);
-  window.scrollTo(0,0); $("tabbar").classList.remove("mini");
+  const slide=nextSlide; nextSlide=false;
+  switchView(target,null,slide);
 }));
 /* swipe orizzontale tra le 4 schede */
 (function(){
   const NO=".info-float,.qcard,.orbit-wrap,.sw,.grid,.seg,.chart-wrap,.tabbar,input,select,textarea,.scrim,.alert-scrim,.info-scrim";
   let x0=0,y0=0,t0=0,ok=false;
   function go(dir){const tabs=[...document.querySelectorAll(".tab")],i=tabs.findIndex(t=>t.getAttribute("aria-selected")==="true"),j=i+dir;
-    if(j<0||j>=tabs.length)return; tabs[j].click();
-    const v=document.getElementById(tabs[j].dataset.v); if(!reduce&&v.animate)v.animate([{transform:"translateX("+(dir>0?40:-40)+"px)",opacity:.35},{transform:"none",opacity:1}],{duration:320,easing:"cubic-bezier(.2,.9,.3,1)"});}
+    if(j<0||j>=tabs.length)return; nextSlide=true; tabs[j].click();}
   function start(x,y,target){const edge=x<28||x>innerWidth-28;ok=(edge||!target.closest(NO))&&!document.querySelector(".scrim.open,.alert-scrim.open,.info-scrim.open");x0=x;y0=y;t0=Date.now();}
   function end(x,y){if(!ok)return;ok=false;const dx=x-x0,dy=y-y0;if(Date.now()-t0<700&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(dx<0?1:-1);}
   const m=document.querySelector("main");
@@ -82,4 +104,4 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   tb.addEventListener("click",()=>tb.classList.remove("mini"));
 })();
 $("totBtn").onclick=()=>{totalMode=totalMode==="y"?"m":"y";render();};
-$("sortBtn").onclick=()=>{sortMode=sortMode==="next"?"cost":sortMode==="cost"?"name":"next";render();};
+$("sortBtn").onclick=()=>{sortMode=sortMode==="next"?"cost":sortMode==="cost"?"name":"next";settings.sort=sortMode;saveSet();render();};

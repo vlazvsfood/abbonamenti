@@ -13,7 +13,7 @@ let orbData=[];
 const SHUF={};
 function tipRadius(d,R){const c=Math.max(1,Math.min(30,d)),rMin=Math.max(R*0.48,TIP*1.4),rMax=W/2-TIP*0.62-4;return rMin+(rMax-rMin)*(c-1)/29;}
 function buildOrbs(){
-  const box=$("orbs"); box.replaceChildren();
+  hideQuick(); const box=$("orbs"); box.replaceChildren();
   const prevLen={}; orbData.forEach(o=>prevLen[o.id]=o.len);
   orbData=[];
   // ordine casuale, nuovo a ogni apertura dell'app ma stabile durante l'uso

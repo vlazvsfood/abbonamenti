@@ -7,7 +7,7 @@
 "use strict";
 
 /* ================= dettaglio ================= */
-let detMode=settings.defView||"m";
+let detMode=settings.defView||"m";  // si ricorda l'ultima scelta
 const CAD={m:"Mensile",b:"Ogni 2 mesi",q:"Trimestrale",s:"Semestrale",y:"Annuale",w:"Settimanale"};
 function drowEl(s){
   const r=document.createElement("div");r.className="drow"+(s.active?"":" off");r.setAttribute("role","button");r.tabIndex=0;
@@ -50,13 +50,6 @@ function renderDet(){
   $("detTotLbl").textContent=detMode==="m"?"Totale mensile":"Totale annuale";
   $("detTot").textContent=eur(detMode==="m"?tm:tm*12);
   $("detCount").textContent=allAct.length+(allAct.length===1?" abbonamento attivo":" abbonamenti attivi");
-  // budget
-  const bOn=settings.budgetOn&&settings.budget>0; $("bgCard").hidden=!bOn;
-  if(bOn){const pc=tm/settings.budget;$("bgTxt").textContent=eur(tm)+" / "+eur(settings.budget);
-    const bar=$("bgBar");bar.style.width=Math.min(100,pc*100).toFixed(1)+"%";bar.style.background=pc>1?"var(--red)":pc>0.85?"#FF9F0A":"#34C759";
-    $("bgSub").textContent=pc>1?"Hai superato il budget di "+eur(tm-settings.budget)+" al mese.":"Ti restano "+eur(settings.budget-tm)+" al mese ("+Math.round((1-pc)*100)+"%).";
-    $("bgSub").classList.toggle("over",!!(pc>1));}
-  $("detTot").classList.toggle("over",!!(bOn&&tm>settings.budget&&detMode==="m"));
   // statistiche per categoria
   $("statCard").hidden=!settings.stats||!act.length;
   if(settings.stats&&act.length){const by={};act.forEach(x=>{const c=x.cat||"Altro";by[c]=(by[c]||0)+monthly(x);});

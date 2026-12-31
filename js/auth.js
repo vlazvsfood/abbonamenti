@@ -1,0 +1,186 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · js/auth.js
+   Account Medusa (Supabase): accesso, registrazione, password dimenticata,
+   nuova password, esci, elimina account, trasferimento dei dati di prima del login.
+   I file JS condividono le stesse variabili globali: vanno caricati
+   nell'ordine indicato in index.html.
+   ========================================================================== */
+"use strict";
+
+let sb=null, cloudUser=null, authMode="in", recovering=false;
+const SB_TOKEN_KEY="sb-"+(SB_URL.match(/https:\/\/([^.]+)\./)||[,"x"])[1]+"-auth-token";
+
+/* utente salvato sul telefono: permette di aprire l'app anche senza rete */
+function storedUser(){try{const t=JSON.parse(localStorage.getItem(SB_TOKEN_KEY)||"null");const u=t&&(t.user||(t.currentSession&&t.currentSession.user));return u&&u.id?u:null;}catch(e){return null;}}
+
+/* ---------- avvio ---------- */
+function cloudStart(){
+  recovering=/type=recovery/.test(location.hash)||/type=recovery/.test(location.search);
+  const known=storedUser();
+  if(known) enterApp(known); else {subs=[];render();showAuth("in");}
+  // link delle email scaduto o già usato
+  const q=new URLSearchParams((location.hash||"").replace(/^#/,"")+"&"+(location.search||"").replace(/^\?/,""));
+  if(q.get("error")||q.get("error_code")){recovering=false;showAuth("in");
+    authMsg(/expired/i.test(q.get("error_code")||q.get("error_description")||"")?"Il link è scaduto: richiedine uno nuovo.":"Il link non è valido o è già stato usato.");
+    try{history.replaceState(null,"",location.origin+location.pathname);}catch(e){}}
+  if(!window.supabase||!window.supabase.createClient){       // libreria non scaricata (offline al primo avvio)
+    if(known) setCloudState("offline"); else authMsg("Serve la connessione a internet per accedere la prima volta.");
+    return;
+  }
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  sb.auth.onAuthStateChange((ev,session)=>{
+    if(ev==="PASSWORD_RECOVERY"){recovering=true;showAuth("newpw");return;}
+    if(session&&session.user){
+      if(!cloudUser||cloudUser.id!==session.user.id) enterApp(session.user);
+      else {cloudUser=session.user;renderAccount();}
+      if(ev==="SIGNED_IN"||ev==="INITIAL_SESSION") scheduleSync(50);
+    } else if(ev==="SIGNED_OUT"&&cloudUser) leaveApp();
+  });
+  sb.auth.getSession().then(({data})=>{
+    const s=data&&data.session;
+    if(recovering){showAuth("newpw");return;}
+    if(s) {if(!cloudUser||cloudUser.id!==s.user.id) enterApp(s.user); scheduleSync(50);}
+    else if(known&&navigator.onLine!==false) leaveApp();      // sessione scaduta: si rientra
+  }).catch(()=>{});
+  // si risincronizza quando torna la rete, quando riapri l'app e ogni due minuti
+  window.addEventListener("online",()=>scheduleSync(200));
+  window.addEventListener("offline",()=>setCloudState("offline"));
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")scheduleSync(200);});
+  setInterval(()=>{if(document.visibilityState==="visible")syncNow();},120000);
+}
+
+function enterApp(user){
+  cloudUser=user; mode="cloud"; store=storeLoad(user.id); subs=store.subs; render();
+  if(!recovering) hideAuth();
+  renderAccount(); setSync("Sincronizzati con il tuo account");
+  offerLegacy();
+}
+function leaveApp(){
+  cloudUser=null; store=null; mode="local"; subs=[]; render(); renderAccount(); showAuth("in");
+}
+
+/* dati salvati sul telefono prima che esistesse il login */
+function offerLegacy(){
+  const old=lsLoad(); if(!old.length||!store) return;
+  const fresh=old.filter(o=>!store.subs.some(s=>s.id===o.id));
+  if(!fresh.length){try{localStorage.removeItem(LS_KEY);}catch(e){}return;}
+  setTimeout(()=>confirmAlert("Aggiungere i dati di questo dispositivo?",
+    fresh.length===1?"Su questo dispositivo c'è 1 abbonamento salvato prima dell'accesso. Vuoi aggiungerlo al tuo account?":"Su questo dispositivo ci sono "+fresh.length+" abbonamenti salvati prima dell'accesso. Vuoi aggiungerli al tuo account?",
+    "Aggiungi",()=>{const now=Date.now();
+      fresh.forEach(o=>{const s=Object.assign({},o,{updated:now});store.subs.push(s);store.dirty[s.id]=1;});
+      subs=store.subs; storeSave(); render(); try{localStorage.removeItem(LS_KEY);}catch(e){}
+      toast(fresh.length===1?"1 abbonamento aggiunto":fresh.length+" abbonamenti aggiunti"); syncNow();}),600);
+}
+
+/* ---------- stato della sincronizzazione (Impostazioni → Account) ---------- */
+let cloudState="ok";
+function setCloudState(s){cloudState=s;const el=$("accSync");if(!el)return;
+  const n=pendingCount();
+  el.textContent=s==="sync"?"Sincronizzazione…":s==="offline"?(n?"Offline · le modifiche partiranno con la rete":"Offline"):s==="error"?"Sincronizzazione non riuscita · riprova più tardi":"Sincronizzato";
+  el.classList.toggle("warn",s==="error");}
+function renderAccount(){
+  const has=!!cloudUser; $("accGroup").hidden=!has; $("accLabel").hidden=!has;
+  if(!has) return;
+  const em=cloudUser.email||""; $("accEmail").textContent=em; $("accAv").textContent=(em[0]||"?").toUpperCase();
+  setCloudState(cloudState);
+}
+
+/* ---------- schermata di accesso ---------- */
+function showAuth(m){
+  authMode=m; const A=$("auth"); A.hidden=false; document.documentElement.classList.add("auth-on");
+  const T={
+    in:   ["Accedi per ritrovare i tuoi abbonamenti su ogni dispositivo.","Accedi"],
+    up:   ["Crea il tuo account: bastano email e password.","Crea account"],
+    forgot:["Scrivi la tua email: ti mandiamo un link per scegliere una nuova password.","Invia link"],
+    newpw:["Scegli la nuova password per il tuo account.","Salva password"],
+    sent: ["",""]
+  }[m];
+  $("auSub").textContent=T[0]; $("auGo").textContent=T[1];
+  $("auForm").hidden=m==="sent"; $("auSent").hidden=m!=="sent";
+  $("auEmail").hidden=m==="newpw"; $("auPwRow").hidden=m==="forgot";
+  $("auPw").autocomplete=m==="in"?"current-password":"new-password";
+  $("auPw").placeholder=m==="newpw"?"Nuova password":"Password";
+  $("auHint").hidden=!(m==="up"||m==="newpw");
+  $("auForgot").hidden=m!=="in";
+  $("auSwitchRow").hidden=m==="newpw"||m==="sent";
+  $("auSwTxt").textContent=m==="in"?"Non hai un account?":m==="up"?"Hai già un account?":"";
+  $("auSwitch").textContent=m==="in"?"Registrati":"Torna all'accesso";
+  authMsg(""); $("auGo").disabled=false;
+  if(window.matchMedia&&matchMedia("(pointer:fine)").matches) setTimeout(()=>{(m==="newpw"?$("auPw"):$("auEmail")).focus();},80);
+}
+function hideAuth(){const A=$("auth");if(A.hidden)return;A.classList.add("leaving");document.documentElement.classList.remove("auth-on");
+  requestAnimationFrame(()=>{sizeGlobe();placeAllThumbs();});
+  setTimeout(()=>{A.hidden=true;A.classList.remove("leaving");},reduce?0:420);
+  $("auPw").value="";}
+function authMsg(t,ok){const m=$("auMsg");m.textContent=t;m.hidden=!t;m.classList.toggle("ok",!!ok);}
+function authErr(e){
+  const s=((e&&(e.message||e.error_description||e.msg))||"")+" "+((e&&e.code)||"");
+  if(/invalid login credentials|invalid_credentials/i.test(s)) return "Email o password non corretti.";
+  if(/email not confirmed|email_not_confirmed/i.test(s)) return "Prima conferma l'email: apri il link che ti abbiamo mandato.";
+  if(/already registered|user_already_exists|already been registered/i.test(s)) return "Esiste già un account con questa email.";
+  if(/password.*(at least|characters|weak)|weak_password/i.test(s)) return "La password deve avere almeno 8 caratteri.";
+  if(/same.*password|same_password/i.test(s)) return "La nuova password deve essere diversa da quella vecchia.";
+  if(/rate limit|security purposes|over_email_send_rate_limit|too many/i.test(s)) return "Troppi tentativi: riprova tra qualche minuto.";
+  if(/invalid.*email|email_address_invalid|validate email/i.test(s)) return "Questa email non sembra valida.";
+  if(/fetch|network|load failed|offline/i.test(s)||navigator.onLine===false) return "Nessuna connessione a internet.";
+  return "Qualcosa non ha funzionato. Riprova.";
+}
+const appUrl=()=>location.origin+location.pathname;
+
+$("auForm").addEventListener("submit",async e=>{
+  e.preventDefault(); if(!sb){authMsg("Serve la connessione a internet.");return;}
+  const email=$("auEmail").value.trim().toLowerCase(), pw=$("auPw").value;
+  if(authMode!=="newpw"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg("Scrivi un'email valida.");return;}
+  if((authMode==="up"||authMode==="newpw")&&pw.length<8){authMsg("La password deve avere almeno 8 caratteri.");return;}
+  if(authMode==="in"&&!pw){authMsg("Scrivi la password.");return;}
+  $("auGo").disabled=true; authMsg("");
+  try{
+    if(authMode==="in"){
+      const {error}=await sb.auth.signInWithPassword({email,password:pw}); if(error) throw error;
+    } else if(authMode==="up"){
+      const {data,error}=await sb.auth.signUp({email,password:pw,options:{emailRedirectTo:appUrl()}}); if(error) throw error;
+      if(!data.session){showAuth("sent");$("auSentTitle").textContent="Controlla la posta";
+        $("auSentTxt").textContent="Ti abbiamo mandato un'email a "+email+". Apri il link per confermare l'account, poi torna qui e accedi.";}
+    } else if(authMode==="forgot"){
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:appUrl()}); if(error) throw error;
+      showAuth("sent"); $("auSentTitle").textContent="Controlla la posta";
+      $("auSentTxt").textContent="Se esiste un account con "+email+", riceverai un link per scegliere una nuova password.";
+    } else if(authMode==="newpw"){
+      const {error}=await sb.auth.updateUser({password:pw}); if(error) throw error;
+      recovering=false; history.replaceState(null,"",appUrl());
+      const {data}=await sb.auth.getSession(); if(data&&data.session) enterApp(data.session.user);
+      hideAuth(); toast("Password aggiornata");
+    }
+  }catch(err){authMsg(authErr(err));}
+  finally{$("auGo").disabled=false;}
+});
+$("auSwitch").onclick=()=>showAuth(authMode==="in"?"up":"in");
+$("auForgot").onclick=()=>{const em=$("auEmail").value;showAuth("forgot");$("auEmail").value=em;};
+$("auBack").onclick=()=>showAuth("in");
+$("auEye").onclick=()=>{const p=$("auPw"),show=p.type==="password";p.type=show?"text":"password";
+  $("auEye").setAttribute("aria-pressed",show);$("auEye").setAttribute("aria-label",show?"Nascondi password":"Mostra password");};
+
+/* ---------- Impostazioni → Account ---------- */
+$("logoutBtn").onclick=async()=>{
+  if(pendingCount()) await syncNow();
+  const n=pendingCount();
+  confirmAlert("Uscire dall'account?",
+    n?"Alcune modifiche non sono ancora arrivate al tuo account perché manca la connessione: uscendo ora andranno perse.":"I tuoi abbonamenti restano salvati nel tuo account e li ritrovi quando accedi di nuovo.",
+    "Esci",async()=>{
+      const uid=cloudUser&&cloudUser.id;
+      try{await sb.auth.signOut({scope:"local"});}catch(e){}
+      try{localStorage.removeItem(SB_TOKEN_KEY);if(uid)localStorage.removeItem(storeKey(uid));}catch(e){}
+      leaveApp();
+    });
+};
+$("delAccBtn").onclick=()=>{
+  confirmAlert("Eliminare l'account?","Verranno cancellati per sempre il tuo account e tutti i tuoi abbonamenti, su ogni dispositivo. Non si può annullare.","Elimina account",async()=>{
+    if(!sb||navigator.onLine===false){toast("Serve la connessione a internet");return;}
+    const uid=cloudUser&&cloudUser.id;
+    const {error}=await sb.rpc("delete_my_account");
+    if(error){toast("Eliminazione non riuscita: riprova");return;}
+    try{await sb.auth.signOut({scope:"local"});}catch(e){}
+    try{localStorage.removeItem(SB_TOKEN_KEY);if(uid)localStorage.removeItem(storeKey(uid));}catch(e){}
+    leaveApp(); authMsg("Account eliminato.",true);
+  });
+};

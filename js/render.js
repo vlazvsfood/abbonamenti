@@ -77,7 +77,6 @@ function render(){
   $("total").textContent=eur(totalMode==="y"?tm*12:tm); $("totLbl").textContent=totalMode==="y"?"Totale annuale":"Totale mensile";
   $("sortLbl").textContent=sortMode==="next"?"Prossimo":sortMode==="cost"?"Costo":"Nome";
   const sorted=[...act].sort(sortMode==="next"?(a,b)=>(nextRenewal(a)||0)-(nextRenewal(b)||0):sortMode==="cost"?(a,b)=>annual(b)-annual(a):(a,b)=>a.name.localeCompare(b.name,"it"));
-  const over=settings.budgetOn&&settings.budget>0&&tm>settings.budget; $("total").classList.toggle("over",!!over);
   const L=$("list");
   if(!subs.length){
     const e=document.createElement("div");e.className="empty";

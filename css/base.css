@@ -84,3 +84,5 @@ main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:calc(env(
 .ico{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid}
 .ico svg{width:21px;height:21px}
 .orb svg{pointer-events:none}
+/* telefono in orizzontale o finestre basse: la medusa non supera l'altezza dello schermo */
+.orbit-wrap{width:min(calc(100% + 24px),max(300px,calc(100vh - 140px)));width:min(calc(100% + 24px),max(300px,calc(100svh - 140px)));margin-left:0;align-self:center}

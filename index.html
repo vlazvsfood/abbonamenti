@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="css/calendar.css">
 <link rel="stylesheet" href="css/settings.css">
 <link rel="stylesheet" href="css/sheets.css">
+<link rel="stylesheet" href="css/ios.css">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -71,7 +73,6 @@
       <div class="ch-axis" id="chAxis" aria-hidden="true"></div>
       <div class="ch-note">Scorri il grafico per cambiare periodo · stima basata sugli abbonamenti attivi oggi.</div>
     </div>
-    <div class="glass-card" id="bgCard" hidden><div class="bg-top"><span>Budget mensile</span><span class="num" id="bgTxt"></span></div><div class="bar"><span id="bgBar"></span></div><div class="dt-s" id="bgSub"></div></div>
   </section>
 
   <!-- CALENDARIO -->
@@ -98,28 +99,25 @@
   <section class="view" id="v-set" aria-label="Impostazioni" hidden>
     <div class="topbar"><h1 class="title">Impostazioni</h1></div>
 
+    <div class="glabel" id="accLabel" hidden>Account</div>
+    <div class="group" id="accGroup" hidden>
+      <div class="row acc-row"><span class="acc-av" id="accAv" aria-hidden="true">?</span><span class="acc-txt"><b id="accEmail"></b><small id="accSync">Sincronizzato</small></span></div>
+      <div class="row"><span>Esci dall'account</span><button class="link" type="button" id="logoutBtn">Esci</button></div>
+      <div class="row"><span style="color:var(--red)">Elimina account</span><button class="link" style="color:var(--red)" type="button" id="delAccBtn">Elimina</button></div>
+    </div>
+
     <div class="glabel">Aspetto</div>
     <div class="group">
       <div class="row"><span>Tema</span>
         <span class="seg" role="group" aria-label="Tema"><button type="button" id="thAuto">Auto</button><button type="button" id="thLight">Giorno</button><button type="button" id="thDark">Notte</button></span></div>
       <div class="row"><span>Lingua</span>
         <span class="seg" role="group" aria-label="Lingua"><button type="button" id="lgIt">Italiano</button><button type="button" id="lgEn">English</button></span></div>
-      <div class="row"><span class="lbl-i"><span>Animazioni ridotte</span><button type="button" class="info" data-info="motion" aria-label="Info su Animazioni ridotte"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="lmOn" aria-label="Animazioni ridotte"></button></div>
-      <div class="row"><span class="lbl-i"><span>Nascondi importi</span><button type="button" class="info" data-info="privacy" aria-label="Info su Nascondi importi"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="pvOn" aria-label="Nascondi importi"></button></div>
     </div>
 
     <div class="glabel">Visualizzazione</div>
     <div class="group">
       <div class="row"><span>Totali predefiniti</span>
         <span class="seg" role="group" aria-label="Totali predefiniti"><button type="button" id="dvM">Mensile</button><button type="button" id="dvY">Annuale</button></span></div>
-      <div class="row"><span>Ordina per</span>
-        <span class="seg" role="group" aria-label="Ordina elenco per"><button type="button" id="soNext">Rinnovo</button><button type="button" id="soCost">Costo</button><button type="button" id="soName">Nome</button></span></div>
-    </div>
-
-    <div class="glabel">Budget</div>
-    <div class="group">
-      <div class="row"><span class="lbl-i"><span>Budget mensile</span><button type="button" class="info" data-info="budget" aria-label="Info su Budget mensile"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button type="button" class="tg" role="switch" id="bgOn" aria-label="Budget mensile"></button></div>
-      <div class="row" id="bgRow"><label for="bgVal">Limite al mese</label><span class="inline-in"><input id="bgVal" inputmode="decimal" placeholder="100"> €</span></div>
     </div>
 
     <div class="glabel">Funzioni</div>
@@ -128,35 +126,44 @@
       <div class="row"><span>Prove gratuite</span><button type="button" class="tg" role="switch" id="trOn" aria-label="Prove gratuite"></button></div>
       <div class="row"><span>Grafico spesa annua</span><button type="button" class="tg" role="switch" id="chOn" aria-label="Grafico spesa annua"></button></div>
       <div class="row"><span>Prossimi 30 giorni</span><button type="button" class="tg" role="switch" id="n30On" aria-label="Prossimi 30 giorni"></button></div>
+      <div class="row"><span>Storico prezzi</span><button type="button" class="tg" role="switch" id="hiOn" aria-label="Storico prezzi"></button></div>
     </div>
-    <div class="group"><button type="button" class="row row-btn" id="advBtn"><span class="lbl-i"><span>Funzioni avanzate</span></span><span class="row-go"><span id="advCount"></span><span class="ms">chevron_right</span></span></button></div>
 
     <div class="glabel">Dati</div>
     <div class="group">
       <div class="row"><span>Esporta in CSV</span><button class="link" type="button" id="csvBtn">Esporta</button></div>
-      <div class="row"><span class="lbl-i"><span>Copia backup</span><button type="button" class="info" data-info="copy" aria-label="Info su Copia backup"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button class="link" type="button" id="copyBtn">Copia</button></div>
-      <div class="row"><span class="lbl-i"><span>Ripristina da backup</span><button type="button" class="info" data-info="restore" aria-label="Info su Ripristina da backup"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></span><button class="link" type="button" id="importBtn">Incolla</button></div>
       <div class="row"><span style="color:var(--red)">Cancella tutti i dati</span><button class="link" style="color:var(--red)" type="button" id="wipeBtn">Cancella</button></div>
     </div>
     <p class="note" id="toolMsg" aria-live="polite"></p>
     <p class="note" id="syncNote"></p>
   </section>
-
-  <!-- FUNZIONI AVANZATE (sottopagina di Impostazioni) -->
-  <section class="view" id="v-adv" aria-label="Funzioni avanzate" hidden>
-    <div class="subbar"><button type="button" class="back" id="advBack"><span class="ms">chevron_left</span><span>Impostazioni</span></button></div>
-    <div class="topbar"><h1 class="title">Funzioni avanzate</h1><button type="button" class="info" data-info="advanced" aria-label="Info su Funzioni avanzate"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"></path></svg></button></div>
-    <div class="group">
-      <div class="row"><span>Quota condivisa</span><button type="button" class="tg" role="switch" id="shOn" aria-label="Quota condivisa"></button></div>
-      <div class="row"><span>Storico prezzi</span><button type="button" class="tg" role="switch" id="hiOn" aria-label="Storico prezzi"></button></div>
-      <div class="row"><span>Link e preavviso disdetta</span><button type="button" class="tg" role="switch" id="caOn" aria-label="Link e preavviso disdetta"></button></div>
-      <div class="row"><span>Valute estere</span><button type="button" class="tg" role="switch" id="fxOn" aria-label="Valute estere"></button></div>
-      <div class="row" id="fxUsd"><label for="rUSD">1 € in dollari</label><span class="inline-in"><input id="rUSD" inputmode="decimal" placeholder="1,08"> $</span></div>
-      <div class="row" id="fxGbp"><label for="rGBP">1 € in sterline</label><span class="inline-in"><input id="rGBP" inputmode="decimal" placeholder="0,85"> £</span></div>
-      <div class="row" id="fxChf"><label for="rCHF">1 € in franchi</label><span class="inline-in"><input id="rCHF" inputmode="decimal" placeholder="0,94"> CHF</span></div>
-    </div>
-  </section>
 </main>
+
+<!-- ACCOUNT: accesso, registrazione, password dimenticata -->
+<div class="auth" id="auth" hidden>
+  <div class="auth-in">
+    <img class="auth-logo" src="icons/icon-192.png" alt="" width="84" height="84">
+    <h1 class="auth-title">Medusa Tracker</h1>
+    <p class="auth-sub" id="auSub"></p>
+    <form id="auForm" novalidate>
+      <div class="auth-msg" id="auMsg" role="alert" hidden></div>
+      <div class="auth-group">
+        <input id="auEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email" aria-label="Email">
+        <div class="auth-pw" id="auPwRow"><input id="auPw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="button" class="auth-eye" id="auEye" aria-label="Mostra password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-x" d="M4 4l16 16"/></svg></button></div>
+      </div>
+      <p class="auth-hint" id="auHint" hidden>Almeno 8 caratteri.</p>
+      <button type="submit" class="auth-btn" id="auGo">Accedi</button>
+      <button type="button" class="auth-link" id="auForgot">Password dimenticata?</button>
+    </form>
+    <div class="auth-sent" id="auSent" hidden>
+      <div class="auth-mail" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg></div>
+      <h2 id="auSentTitle">Controlla la posta</h2>
+      <p id="auSentTxt"></p>
+      <button type="button" class="auth-btn" id="auBack">Torna all'accesso</button>
+    </div>
+    <p class="auth-switch" id="auSwitchRow"><span id="auSwTxt">Non hai un account?</span> <button type="button" class="auth-link" id="auSwitch">Registrati</button></p>
+  </div>
+</div>
 
 <nav class="tabbar" id="tabbar" role="tablist" aria-label="Sezioni">
   <span class="tab-ind" id="tabInd" aria-hidden="true"></span>
@@ -170,7 +177,7 @@
 <div class="scrim" id="edScrim" role="dialog" aria-modal="true" aria-labelledby="pvName">
   <form class="sheet" id="form" novalidate>
     <div class="grab"></div>
-    <div class="sheet-bar"><button type="button" class="bar-btn" id="cancelBtn">Annulla</button><span class="bar-title" id="barTitle">Nuovo</span><button type="submit" class="bar-btn strong">Salva</button></div>
+    <div class="sheet-bar"><button type="button" class="sheet-circle" id="cancelBtn" aria-label="Annulla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button><span class="bar-title" id="barTitle">Nuovo</span><button type="submit" class="sheet-circle primary" aria-label="Salva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button></div>
     <div class="err" id="fErr" aria-live="polite"></div>
     <div class="preview">
       <div class="ico" id="pvIco"></div>
@@ -193,12 +200,6 @@
         <select id="fCat"><option>TV e film</option><option>Sport</option><option>Musica</option><option>Shopping</option><option>Cloud</option><option>Giochi</option><option>Lavoro</option><option>Altro</option></select></div>
     <div class="field"><label for="fPay">Pagamento</label><input id="fPay" autocomplete="off" placeholder="Visa, PayPal, addebito…"></div>
     <div class="field" id="trialField"><label for="fTrial">Prova gratuita fino al</label><input id="fTrial" type="date"></div>
-    <div class="two" id="fxShareRow">
-      <div class="field" id="curField"><label for="fCur">Valuta</label><select id="fCur"><option value="EUR">Euro (€)</option><option value="USD">Dollaro ($)</option><option value="GBP">Sterlina (£)</option><option value="CHF">Franco svizzero</option></select></div>
-      <div class="field" id="peopleField"><label for="fPeople">Diviso tra</label><select id="fPeople"><option value="1">Solo io</option><option value="2">2 persone</option><option value="3">3 persone</option><option value="4">4 persone</option><option value="5">5 persone</option><option value="6">6 persone</option></select></div>
-    </div>
-    <div class="field" id="cancelField"><label for="fLink">Pagina di disdetta</label><input id="fLink" type="url" inputmode="url" autocomplete="off" placeholder="https://…">
-      <div class="two" style="margin-top:4px"><div class="field"><label for="fNotice">Preavviso (giorni)</label><input id="fNotice" inputmode="numeric" placeholder="0"></div><div class="field" style="justify-content:flex-end"><a class="open-link" id="fLinkOpen" href="#" target="_blank" rel="noopener">Apri pagina</a></div></div></div>
     <div class="field" id="histField"><span class="flabel">Storico prezzi</span><div class="hist" id="histList"></div></div>
       </div>
     </details>
@@ -206,15 +207,6 @@
   </form>
 </div>
 
-<div class="scrim" id="impScrim" role="dialog" aria-modal="true" aria-labelledby="impTitle">
-  <div class="sheet">
-    <div class="grab"></div>
-    <div class="pv-name" id="impTitle">Ripristina da backup</div>
-    <textarea id="impText" aria-label="Testo del backup"></textarea>
-    <div class="err" id="impErr" aria-live="polite"></div>
-    <div class="actions"><button class="btn" type="button" id="impCancel">Annulla</button><button class="btn primary" type="button" id="impOk">Ripristina</button></div>
-  </div>
-</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="ms" id="toastIco">check_circle</span><span id="toastTxt"></span><button type="button" id="toastBtn"></button></div>
 <div class="info-scrim" id="infoScrim" role="dialog" aria-modal="true" aria-labelledby="infoT" aria-describedby="infoM">
@@ -242,6 +234,8 @@
 </div>
 
 <!-- Script: condividono le variabili globali, l'ordine conta -->
+<!-- libreria per l'account (login e database) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/icons.js"></script>
 <script src="js/config.js"></script>
 <script src="js/state.js"></script>
@@ -258,8 +252,8 @@
 <script src="js/settings.js"></script>
 <script src="js/tabs.js"></script>
 <script src="js/storage.js"></script>
+<script src="js/auth.js"></script>
 <script src="js/editor.js"></script>
-<script src="js/backup.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

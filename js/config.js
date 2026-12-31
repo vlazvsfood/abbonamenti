@@ -21,7 +21,17 @@ function glass(el,c,big){
 const PRESETS=[["Sky","tv","#0A84FF","TV e film"],["DAZN","soccer","#FFD60A","Sport"],["Spotify","music","#30D158","Musica"],["Amazon Prime","cube","#40C8E0","Shopping"],["Netflix","film","#FF453A","TV e film"],["Disney+","play","#5E5CE6","TV e film"],["NOW","tv","#63E6BE","TV e film"],["YouTube Premium","play","#FF453A","TV e film"],["iCloud+","cloud","#0A84FF","Cloud"]];
 const CYCLE={m:{l:"mese",mo:1},b:{l:"2 mesi",mo:2},q:{l:"3 mesi",mo:3},s:{l:"6 mesi",mo:6},y:{l:"anno",mo:12},w:{l:"settimana",d:7}};
 const LS_KEY="abbonamenti.v1", LS_SET="abbonamenti.settings";
+// account Medusa (Supabase): indirizzo del progetto e chiave pubblica.
+// La chiave "publishable" può stare nel codice: i dati sono protetti dalle regole del database.
+const SB_URL="https://opfpvjgwmoijnaknvxhc.supabase.co", SB_KEY="sb_publishable_3_aDsSj3VobHt8X2BdgY0g_RB7hBUzZ";
 const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 const lowM=()=>!!settings.lowMotion;
 const $=id=>document.getElementById(id);
+// legge un importo scritto a mano: "9,99", "9.99", "1.299,00", "12 €"
+function parseMoney(v){let s=String(v==null?"":v).replace(/\s|€|\$|£|chf/gi,"");
+  if(!s) return NaN;
+  if(s.includes(",")&&s.includes(".")) s=s.lastIndexOf(",")>s.lastIndexOf(".")?s.replace(/\./g,"").replace(",","."):s.replace(/,/g,"");
+  else if(s.includes(",")) s=s.replace(",",".");
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,"");
+  const n=Number(s); return Number.isFinite(n)?n:NaN;}
 const eur=n=>(Math.round(n*100)/100).toLocaleString(LOC(),{style:"currency",currency:"EUR"});

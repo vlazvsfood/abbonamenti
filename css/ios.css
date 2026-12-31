@@ -1,0 +1,123 @@
+/* ==========================================================================
+   Tracker abbonamenti Medusa · ios.css
+   Rifinitura in stile iOS 26 (Liquid Glass): angoli, vetro, tocchi e animazioni.
+   Va caricato per ultimo: sovrascrive alcune regole degli altri file.
+   ========================================================================== */
+
+:root{
+  --spring:cubic-bezier(.34,1.42,.64,1);      /* rimbalzo morbido, come le molle di iOS */
+  --ios:cubic-bezier(.32,.72,0,1);            /* curva delle schede di iOS */
+  --press:rgba(255,255,255,.09);              /* evidenziazione al tocco */
+  --sheet:rgba(22,26,38,.94);
+  --dim:rgba(0,0,0,.42);
+  --capsule:rgba(255,255,255,.12);
+  --r-group:26px; --r-row:22px;
+}
+:root[data-mode="light"]{--press:rgba(0,0,0,.06);--sheet:rgba(246,246,250,.95);--dim:rgba(0,0,0,.22);--capsule:rgba(118,118,128,.14)}
+
+/* ---------- forme: angoli più ampi e concentrici, come iOS 26 ---------- */
+.group,.glass-card,.dgroup,.evlist,.dtotal{border-radius:var(--r-group)}
+.sw,.item{border-radius:var(--r-row)}
+.empty{border-radius:var(--r-group)}
+.title{font-size:34px;letter-spacing:-.022em}
+/* separatori sottili che partono dal testo, non dal bordo */
+.row{border-bottom:0;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--line)}
+.field input,.field select,.switch,.more{border-radius:16px}
+
+/* ---------- schede che salgono dal basso ---------- */
+.scrim{display:flex;background:transparent;visibility:hidden;pointer-events:none;transition:visibility 0s linear .5s}
+:root[data-mode="light"] .scrim{background:transparent}
+.scrim::before{content:"";position:absolute;inset:0;background:var(--dim);opacity:0;transition:opacity .4s ease}
+.scrim.open{visibility:visible;pointer-events:auto;transition:visibility 0s}
+.scrim.open::before{opacity:1;transition:opacity .35s ease}
+.scrim .sheet{position:relative;width:calc(100% - 12px);margin:0 6px 6px;border-radius:38px;max-height:calc(100% - 18px);max-height:calc(100dvh - 18px);
+  background:var(--sheet);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -10px 40px rgba(0,0,0,.35);
+  padding-bottom:calc(env(safe-area-inset-bottom) + 24px);
+  transform:translateY(calc(100% + 20px));transition:transform .42s var(--ios)}
+:root[data-mode="light"] .scrim .sheet{border-color:rgba(255,255,255,.7);box-shadow:inset 0 1px 0 #fff,0 -10px 40px rgba(0,0,0,.12)}
+.scrim.open .sheet{transform:none;transition:transform .55s var(--ios);animation:none}
+.scrim .sheet.snapback{transition:transform .32s var(--ios)}
+.scrim .sheet.dragging{transition:none}
+.sheet-bar{background:var(--sheet);margin:-4px -18px 0;padding:6px 12px}
+/* la pagina dietro arretra un poco, come quando iOS apre una scheda */
+main,.tabbar{transition:transform .55s var(--ios),opacity .4s ease}
+html.sheet-open main{transform:scale(.94);opacity:.75}
+html.sheet-open .tabbar{transform:translateX(-50%) scale(.94);opacity:0}
+
+/* pulsanti tondi in vetro della scheda: ✕ annulla, ✓ salva */
+.sheet-circle{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:var(--capsule);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;justify-self:start;
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);transition:transform .45s var(--spring),background-color .3s}
+.sheet-circle svg{width:20px;height:20px}
+.sheet-circle.primary{justify-self:end;background:var(--accent);border-color:rgba(255,255,255,.25);color:#fff}
+:root[data-mode="light"] .sheet-circle{border-color:rgba(0,0,0,.05);box-shadow:inset 0 1px 0 #fff}
+
+/* ---------- avvisi e popup info: entrano con una molla, escono sfumando ---------- */
+.alert-scrim,.info-scrim{display:flex;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .25s}
+.alert-scrim.open,.info-scrim.open{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .2s ease,visibility 0s}
+.alert,.info-pop{transform:scale(.94);transition:transform .25s ease}
+.alert-scrim.open .alert,.info-scrim.open .info-pop{transform:none;animation:none;transition:transform .5s var(--spring)}
+.alert-scrim:not(.open) .alert{transform:scale(1.08)}
+.info-scrim:not(.open) .info-pop{transform:scale(1.08)}
+/* avviso iOS 26: vetro, angoli ampi, pulsanti a capsula affiancati */
+.alert{width:300px;border-radius:34px;display:flex;flex-wrap:wrap;gap:10px;padding:6px 16px 16px}
+.alert-body{flex-basis:100%;padding:18px 6px 8px}
+.alert button,.alert button.red,.alert button.bold{flex:1 1 0;min-width:0;border:0;border-radius:999px;background:var(--capsule);height:48px;padding:0 12px;font:600 17px var(--f);color:var(--ink)}
+.alert button.red{color:var(--red);order:2}
+.alert button.bold{order:1}
+.alert button:active{background:var(--capsule);filter:brightness(1.35)}
+.alert button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alert:has(button:nth-of-type(3)) button,.alert.stack button{flex-basis:100%}
+.alert.stack button.red{order:1}.alert.stack button.bold{order:2}
+.info-pop{border-radius:34px;padding:24px 18px 16px}
+.info-ok,:root[data-mode="light"] .info-ok{margin-top:10px;border:0;border-radius:999px;height:48px;padding:0;background:var(--accent);color:#fff}
+
+/* ---------- avviso in basso (toast) ---------- */
+.toast{transform:translate(-50%,18px) scale(.9);transition:opacity .22s ease,transform .5s var(--spring)}
+.toast.show{transform:translate(-50%,0) scale(1)}
+
+/* ---------- risposta al tocco ---------- */
+/* righe: si illuminano appena il dito resta sopra, poi tornano piano */
+.item,.drow,.ev,.row-btn,.more summary,.n30{transition:background-color .4s ease,transform .3s var(--ios)}
+.item:active,.drow:active,.ev:active,.row-btn:active,.more summary:active{background-color:var(--press);transition:background-color 0s .06s}
+/* pulsanti di testo: si attenuano come su iOS */
+.bar-btn,.link,.qc-edit,.ch-now,.cal-today,.sortbtn,.cal-arrow,.ch-nav,#toastBtn,.open-link,.del-row,.info{transition:opacity .3s ease}
+.bar-btn:active,.link:active,.qc-edit:active,.ch-now:active,.cal-today:active,.sortbtn:active,.cal-arrow:active,.ch-nav:active,#toastBtn:active,.del-row:active{opacity:.35;transition:none}
+/* pulsanti in vetro: si gonfiano e si illuminano (Liquid Glass) */
+.round,.info-float,.sheet-circle{transition:transform .5s var(--spring),background-color .3s,box-shadow .3s}
+.round:active,.info-float:active,.sheet-circle:active{transform:scale(1.12);background-color:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 18px rgba(160,200,255,.25);transition:transform .2s ease,background-color .1s}
+.sheet-circle.primary:active{background-color:var(--accent);filter:brightness(1.15)}
+:root[data-mode="light"] .round:active{background-color:#fff}
+/* chip, icone e colori: piccola pressione elastica */
+.chip,.icons button,.colors button,.orb,.day .dn{transition:transform .45s var(--spring),background-color .25s,color .2s}
+.chip:active,.icons button:active,.colors button:active{transform:scale(.92);transition:transform .12s ease}
+.day:active .dn{background-color:var(--press)}
+.day.sel:active .dn{background-color:var(--ink)}
+.day.today.sel:active .dn{background-color:var(--red)}
+/* interruttori: il pallino si allunga mentre lo tieni premuto */
+.tg::after{transition:transform .38s var(--spring),width .22s ease}
+.tg:active::after{width:34px}
+.tg[aria-checked="true"]:active::after{transform:translateX(13px)}
+.switch input::before{transition:transform .38s var(--spring),width .22s ease}
+.switch input:active::before{width:34px}
+.switch input:checked:active::before{transform:translateX(13px)}
+/* colore scelto: spunta bianca dentro il cerchio */
+.colors button{position:relative}
+.colors button[aria-pressed="true"]::after{content:"";position:absolute;inset:0;margin:auto;width:18px;height:18px;background:#fff;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
+.colors button[data-v="#FFD60A"]::after,.colors button[data-v="#F2F2F7"]::after,.colors button[data-v="#63E6BE"]::after{background:#1C1C1E}
+
+/* ---------- barra in basso ---------- */
+.tab-ind{transition:transform .5s var(--spring),width .4s var(--spring)}
+.tab svg{transition:transform .45s var(--spring)}
+.tab:active svg{transform:scale(.86);transition:transform .12s ease}
+.seg-thumb{transition:transform .5s var(--spring),width .4s var(--spring)}
+
+/* chi ha chiesto al telefono meno movimento non vede rimbalzi né ingrandimenti */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  html.sheet-open main{transform:none}
+}
+:root[data-mode="light"] .alert button:active{background:var(--capsule)}

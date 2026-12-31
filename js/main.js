@@ -14,31 +14,69 @@ initData(); requestAnimationFrame(loop); applyLang();
 /* trascina giù una scheda per chiuderla */
 document.querySelectorAll(".scrim").forEach(scrim=>{
   const sheet=scrim.querySelector(".sheet"); if(!sheet) return;
-  let y0=0,dy=0,on=false,t0=0,fromTop=false;
+  let y0=0,dy=0,on=false,t0=0;
   const close=()=>{ if(scrim.id==="edScrim") closeForm(); else scrim.classList.remove("open"); };
-  sheet.addEventListener("touchstart",e=>{const t=e.touches[0];y0=t.clientY;dy=0;t0=Date.now();
-    const inBar=!!e.target.closest(".grab,.sheet-bar"); fromTop=inBar||sheet.scrollTop<=0; on=fromTop && !e.target.closest("input,select,textarea");},{passive:true});
+  const reset=()=>{on=false;dy=0;sheet.classList.remove("dragging");sheet.style.transform="";};
+  sheet.addEventListener("touchstart",e=>{if(e.touches.length>1){reset();return;}const t=e.touches[0];y0=t.clientY;dy=0;t0=Date.now();
+    const inBar=!!e.target.closest(".grab,.sheet-bar"); on=(inBar||sheet.scrollTop<=0) && !e.target.closest("input,select,textarea");},{passive:true});
   sheet.addEventListener("touchmove",e=>{if(!on)return;dy=e.touches[0].clientY-y0;
-    if(dy<=0){sheet.style.transform="";return;} if(sheet.scrollTop>0&&!e.target.closest(".grab,.sheet-bar")){on=false;return;}
-    e.preventDefault(); sheet.classList.add("dragging"); sheet.style.transform="translateY("+dy+"px)";},{passive:false});
+    if(dy<=0){sheet.style.transform="";return;} if(sheet.scrollTop>0&&!e.target.closest(".grab,.sheet-bar")){reset();return;}
+    if(e.cancelable)e.preventDefault(); sheet.classList.add("dragging"); sheet.style.transform="translateY("+dy+"px)";},{passive:false});
   sheet.addEventListener("touchend",()=>{if(!on)return;on=false;sheet.classList.remove("dragging");
     const fast=dy>60&&(Date.now()-t0)<250;
-    if(dy>130||fast){sheet.classList.add("back");sheet.style.transform="translateY(110%)";setTimeout(()=>{close();sheet.classList.remove("back");sheet.style.transform="";},280);}
-    else{sheet.classList.add("back");sheet.style.transform="";setTimeout(()=>sheet.classList.remove("back"),300);} });
+    if(dy>130||fast){sheet.classList.add("snapback");sheet.style.transform="translateY(110%)";setTimeout(()=>{close();sheet.classList.remove("snapback");sheet.style.transform="";},280);}
+    else if(dy>0){sheet.classList.add("snapback");sheet.style.transform="";setTimeout(()=>sheet.classList.remove("snapback"),300);} });
+  // iOS può interrompere un gesto (tastiera, selettore data, notifiche): la scheda torna al suo posto
+  sheet.addEventListener("touchcancel",reset,{passive:true});
   // con il mouse: trascinando la maniglia
-  const grab=sheet.querySelector(".grab"); let md=false,my=0;
-  if(grab){grab.style.cursor="grab";grab.parentElement.style.position=grab.parentElement.style.position;
-    grab.addEventListener("mousedown",e=>{md=true;my=e.clientY;sheet.classList.add("dragging");});
-    window.addEventListener("mousemove",e=>{if(!md)return;const d=Math.max(0,e.clientY-my);sheet.style.transform="translateY("+d+"px)";dy=d;});
-    window.addEventListener("mouseup",()=>{if(!md)return;md=false;sheet.classList.remove("dragging");if(dy>130){close();}sheet.style.transform="";dy=0;});}
+  const grab=sheet.querySelector(".grab"); let md=false,my=0,mdy=0;
+  if(grab){grab.style.cursor="grab";
+    grab.addEventListener("mousedown",e=>{md=true;my=e.clientY;mdy=0;sheet.classList.add("dragging");});
+    window.addEventListener("mousemove",e=>{if(!md)return;mdy=Math.max(0,e.clientY-my);sheet.style.transform="translateY("+mdy+"px)";});
+    window.addEventListener("mouseup",()=>{if(!md)return;md=false;sheet.classList.remove("dragging");if(mdy>130)close();sheet.style.transform="";mdy=0;});}
 });
-/* blocca lo scorrimento della pagina sotto quando è aperta una scheda o un avviso */
-(function(){let lockedY=null;
-  function sync(){const open=!!document.querySelector(".scrim.open,.alert-scrim.open,.info-scrim.open"), html=document.documentElement;
-    if(open&&lockedY===null){lockedY=window.scrollY;document.body.style.top=(-lockedY)+"px";html.classList.add("locked");}
-    else if(!open&&lockedY!==null){html.classList.remove("locked");document.body.style.top="";window.scrollTo(0,lockedY);lockedY=null;}}
+
+/* blocca lo scorrimento della pagina sotto quando è aperta una scheda o un avviso.
+   Niente "body fisso": su iPhone, insieme alla tastiera, poteva lasciare la pagina bloccata dopo la chiusura. */
+const overlayOpen=()=>!!document.querySelector(".scrim.open,.alert-scrim.open,.info-scrim.open");
+(function(){const html=document.documentElement; let lockedY=null;
+  function sync(){const open=overlayOpen();
+    const sheet=$("edScrim").classList.contains("open");
+    if(sheet&&!html.classList.contains("sheet-open")){document.querySelector("main").style.transformOrigin="50% "+(window.scrollY+innerHeight*0.45)+"px";html.classList.add("sheet-open");}
+    else if(!sheet) html.classList.remove("sheet-open");
+    if(open&&lockedY===null){lockedY=window.scrollY;html.classList.add("locked");}
+    else if(!open&&lockedY!==null){
+      const ae=document.activeElement; if(ae&&ae!==document.body&&ae.blur) ae.blur();   // chiude la tastiera
+      html.classList.remove("locked"); const y=lockedY; lockedY=null;
+      document.querySelectorAll(".sheet").forEach(s=>{s.classList.remove("dragging");if(!s.classList.contains("snapback"))s.style.transform="";});
+      requestAnimationFrame(()=>{if(Math.abs(window.scrollY-y)>1)window.scrollTo(0,y);});
+    }}
   const mo=new MutationObserver(sync); document.querySelectorAll(".scrim,.alert-scrim,.info-scrim").forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}));
+  // con una scheda aperta si scorre solo dentro la scheda, mai la pagina sotto
+  document.addEventListener("touchmove",e=>{if(lockedY===null||!e.cancelable)return;
+    const sc=e.target.closest&&e.target.closest(".sheet,textarea"); if(sc&&sc.scrollHeight>sc.clientHeight+1)return; e.preventDefault();},{passive:false});
 })();
+
+/* chiude la cosa aperta più in alto: con Esc sul computer e con il tasto Indietro su Android */
+function closeTop(){
+  const open=id=>$(id).classList.contains("open");
+  if(open("infoScrim")){$("infoScrim").classList.remove("open");return true;}
+  if(open("gaScrim")){$("gaScrim").classList.remove("open");return true;}
+  if(open("cfScrim")){$("cfScrim").classList.remove("open");return true;}
+  if(open("edScrim")){closeForm();return true;}
+  if($("srchWrap").classList.contains("open")){closeSearch();return true;}
+  return false;
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&closeTop())e.preventDefault();});
+// fuori da Claude: il tasto Indietro (Android, gesto indietro) chiude schede e sottopagine invece di uscire dall'app
+if(!window.claude&&window.history&&history.pushState){
+  let guard=false;
+  const layerOpen=()=>overlayOpen()||$("srchWrap").classList.contains("open");
+  const arm=()=>{if(!guard&&layerOpen()){try{history.pushState({medusa:1},"");guard=true;}catch(e){}}};
+  const mo=new MutationObserver(arm);
+  document.querySelectorAll(".scrim,.alert-scrim,.info-scrim,#srchWrap").forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}));
+  window.addEventListener("popstate",()=>{ if(!guard) return; guard=false; if(closeTop()) arm(); else history.back(); });
+}
 
 /* funzionamento offline: registra il service worker (solo quando l'app è su un sito suo, in https) */
 if("serviceWorker" in navigator && location.protocol==="https:" && !window.claude){
