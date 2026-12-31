@@ -129,3 +129,19 @@ html{background:#08121A}
 :root[data-mode="light"]{background:#EFE9D8}
 body{min-height:100vh}
 @media (display-mode: standalone){main{min-height:100vh}}
+
+/* niente "rimbalzo" oltre l'inizio e la fine della pagina: si ferma al bordo */
+html,body{overscroll-behavior-y:none}
+
+/* bordi che sfumano, come in iOS 26: il contenuto che passa sotto la barra in basso
+   (e sotto l'ora in alto) si dissolve nel fondale invece di sovrapporsi */
+body::before,body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:4}
+body::after{bottom:0;height:calc(env(safe-area-inset-bottom) + 118px);
+  background:linear-gradient(to bottom,rgba(8,18,26,0),rgba(8,18,26,.72) 55%,rgba(8,18,26,.92));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 45%);mask-image:linear-gradient(to bottom,transparent,#000 45%)}
+body::before{top:0;height:calc(env(safe-area-inset-top) + 14px);
+  background:linear-gradient(to bottom,rgba(8,18,26,.85),rgba(8,18,26,0))}
+:root[data-mode="light"] body::after{background:linear-gradient(to bottom,rgba(239,233,216,0),rgba(239,233,216,.7) 55%,rgba(239,233,216,.9))}
+:root[data-mode="light"] body::before{background:linear-gradient(to bottom,rgba(191,230,244,.85),rgba(191,230,244,0))}
+html.auth-on body::after,html.auth-on body::before{display:none}

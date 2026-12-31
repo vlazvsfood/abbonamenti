@@ -65,14 +65,19 @@ function switchView(id,dir){
   if(dir==null) dir=VIEW_ORDER.indexOf(id)>VIEW_ORDER.indexOf(cur&&cur.id)?1:-1;
   const show=()=>{next.hidden=false;pageTo(0);if(id==="v-planet")sizeGlobe();hideQuick();placeAllThumbs();};
   if(!cur||reduce||!next.animate){if(cur)cur.hidden=true;show();return;}
+  if(cur.getAnimations) cur.getAnimations().forEach(a=>{try{a.finish();}catch(e){}});   // tocchi rapidi: chiude il passaggio precedente
   const r=cur.getBoundingClientRect();
   cur.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;margin:0;pointer-events:none;z-index:0";
   cur.setAttribute("aria-hidden","true");
   show();
-  // la vecchia scivola via e sfuma, la nuova entra dal lato del tocco con una curva morbida (come le app Apple)
-  const an=cur.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateX("+(dir>0?-56:56)+"px) scale(.98)"}],{duration:320,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+  // passaggio "a spinta", come nelle app Apple: la nuova pagina entra intera dal lato del tocco,
+  // la vecchia arretra di un terzo e si scurisce; stessa curva e stessa durata per tutte e due
+  const W=Math.max(320,r.width), ease="cubic-bezier(.32,.72,0,1)", D=480;
+  next.style.position="relative"; next.style.zIndex="1"; next.style.willChange="transform"; cur.style.willChange="transform,opacity";
+  const an=cur.animate([{transform:"translateX(0)",opacity:1},{transform:"translateX("+(dir>0?-W*0.3:W*0.3)+"px)",opacity:0}],{duration:D,easing:ease,fill:"forwards"});
   leaving={el:cur,an}; an.onfinish=()=>{if(leaving&&leaving.el===cur)finishLeaving();};
-  next.animate([{opacity:0,transform:"translateX("+(dir>0?80:-80)+"px)"},{opacity:.85,transform:"translateX("+(dir>0?18:-18)+"px)",offset:.45},{opacity:1,transform:"none"}],{duration:540,easing:"cubic-bezier(.25,.8,.25,1)"});
+  const inA=next.animate([{transform:"translateX("+(dir>0?W:-W)+"px)",opacity:1},{transform:"translateX(0)",opacity:1}],{duration:D,easing:ease});
+  inA.onfinish=inA.oncancel=()=>{next.style.position="";next.style.zIndex="";next.style.willChange="";};
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
   $("tabbar").classList.remove("mini");
